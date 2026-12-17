@@ -1,0 +1,43 @@
+[project]
+name = "ms-markets-backend"
+version = "1.0.0"
+description = "The Markets API: the Main Sequence project that serves the ms-markets FastAPI app and migrates the Markets tables."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Main Sequence GmbH", email = "dev@main-sequence.io" },
+]
+dependencies = [
+  "fastapi>=0.136.3",
+  "mainsequence>=9.0.49,<10",
+  "mainsequence-metatable>=0.1.92,<0.2",
+  "ms-markets>=6.5.1",
+  "pandas",
+  "pydantic",
+  "uvicorn>=0.48.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28.1",
+  "jsonschema>=4.23",
+  "ms-markets[portfolios,pricing]>=6.5.1",
+  "pytest>=8",
+  "pytest-xdist>=3.6",
+  "pyyaml",
+  "ruff>=0.5",
+]
+
+[tool.uv]
+# Main Sequence images run this repository from its checkout and install only
+# requirements.txt; the project itself is never installed.
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

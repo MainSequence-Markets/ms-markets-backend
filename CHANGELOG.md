@@ -4,6 +4,18 @@ All notable changes to the Markets API are recorded here.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+### Changed
+
+- **The API runs ms-markets 6.6.0** (floor `>=6.6.0`). Its migration declares `editor` on
+  `mainsequence.markets` for this repository's branch after each run (`BRANCH_ACCESS`), so
+  the Job, the API and the calendar re-sync Job keep their role when the platform
+  recreates them. 6.6.0 has no migration, so the schema does not change. `uvicorn` now
+  comes only from this project's own dependency.
+
+## [1.0.0] - 2026-12-20
+
 ### Added
 
 - The Markets API, its migration Job and its calendar re-sync Job move here from the

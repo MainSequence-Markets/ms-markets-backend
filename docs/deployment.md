@@ -184,10 +184,9 @@ declaration:
   Environment's MetaTables Admin or with
   `grant_role(branch_uid, "editor", principal_kind="branch")`. `mainsequence.markets`
   exists in the development and Production Environments, so this repository's branch
-  needs this one grant in both before its first rollout. Until the API pins ms-markets
-  6.6.0 or later the Job declares nothing, and this grant is the role every workload
-  of the branch holds. Do not grant the Job's workload User instead: that binding is
-  lost when the platform recreates the Job.
+  needs this one grant in both before its first rollout; both have it (2026-12-20). Do
+  not grant the Job's workload User instead: that binding is lost when the platform
+  recreates the Job.
 
 Without `editor`, the Job's registration fails with `403` `namespace_access_required`
 (`table_not_editable` for an existing table), naming its workload User as

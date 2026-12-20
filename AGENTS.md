@@ -10,4 +10,5 @@
   `development`. Never push to `main`.
 - Relock with uv 0.13.4 and export `requirements.txt` after every relock; the image
   installs only that file.
+- Route work under `apps/v1` follows `.agents/skills/markets_api/public_api/SKILL.md`.
 - Run the tests for what you changed. CI runs them all on every pull request and push.

@@ -290,12 +290,12 @@ migration blocks the rollout and the previous release keeps serving; see
 Both workloads declare the `reader` policy on the MetaTables branch
 (`access.branches`), which lets them find the Environment's MetaTables API.
 
-!!! warning "Required in every Environment"
-    The Job and the API run as their own workload Users. The Job migrates the
-    ms-markets tables only with the `editor` role on the `mainsequence.markets`
-    MetaTables namespace, and the API reads and writes their rows with
-    `data_writer`. The namespace's owners grant these roles in each Environment;
-    workflow entries can't. See
+!!! warning "MetaTables roles"
+    The Job and the API run as their own workload Users. Both hold the `editor`
+    role on the `mainsequence.markets` MetaTables namespace through this
+    repository's branch: the migration declares it after each run, and workflow
+    entries can't. A namespace that existed before the declaration needs an
+    owner to grant the branch `editor` once. See
     [MetaTables access in each Environment](../deployment.md#metatables-access-in-each-environment).
 
 Publish repository changes with a plain `git push` of the tracked branch; the
@@ -348,10 +348,10 @@ service that creates, updates or deletes a registry row is wrapped with
 write and, after a successful write, records resource, action, row uid and the
 acting identity's uid and kind on the `apps.v1.identity` logger. No registry
 table has an author or owner column yet; when one does, the same hook supplies
-its value. Writes keep running as the Markets workload, whose `data_writer`
-role on `mainsequence.markets` is the single place writes are allowed. Who may
+its value. Writes keep running as the Markets workload, whose role
+on `mainsequence.markets` is the single place writes are allowed. Who may
 trigger them is the platform's grant: an application's workload reaches the
-Markets API only when its workflow grants it the `MainSequenceMarkets` branch
+Markets API only when its workflow grants it the `ms-markets-backend` branch
 (see the [client guide](https://mainsequence-markets.github.io/MainSequenceMarkets/knowledge/msm/client/)), and every caller
 the API admits, person or application, may trigger registry writes.
 
@@ -372,7 +372,7 @@ returns the caller, the calling application's workload User.
   - includes Redocly-compatible `info.x-logo` metadata for Main Sequence
     Markets branding
   - declares every operation summary and description, all used tags, stable tag groups, and the
-    [API source repository](https://github.com/MainSequence-Markets/MainSequenceMarkets)
+    [API source repository](https://github.com/MainSequence-Markets/ms-markets-backend)
   - derives canonical row and field descriptions from the backing MetaTable metadata instead of
     maintaining a second description inventory in the FastAPI layer
   - uses the local emblem served by this FastAPI app at

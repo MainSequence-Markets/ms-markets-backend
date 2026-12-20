@@ -154,7 +154,7 @@ more-itertools==11.1.0
     # via
     #   jaraco-classes
     #   jaraco-functools
-ms-markets==6.6.0
+ms-markets==6.6.1
     # via ms-markets-backend
 numpy==2.4.6
     # via
@@ -225,7 +225,7 @@ pandas-market-calendars==5.4.0
 pillow==12.2.0
     # via fastembed
 pip==26.2.2
-    # via ms-markets
+    # via ms-markets-backend
 platformdirs==4.10.0
     # via mainsequence-metatable
 portalocker==4.2.0
@@ -244,8 +244,6 @@ psycopg==3.3.6
     # via mainsequence-metatable
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
     # via psycopg
-psycopg2==2.9.12
-    # via ms-markets
 psycopg2-binary==2.9.13
     # via mainsequence-metatable
 py-rust-stemmers==0.1.8

@@ -154,7 +154,7 @@ more-itertools==11.1.0
     # via
     #   jaraco-classes
     #   jaraco-functools
-ms-markets==6.5.1
+ms-markets==6.6.0
     # via ms-markets-backend
 numpy==2.4.6
     # via
@@ -388,7 +388,6 @@ uvicorn==0.52.4
     # via
     #   mainsequence-metatable
     #   mcp
-    #   ms-markets
     #   ms-markets-backend
 win32-setctime==1.2.0 ; sys_platform == 'win32'
     # via loguru

@@ -4,6 +4,21 @@ All notable changes to the Markets API are recorded here.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-20
+
+### Changed
+
+- **The API runs ms-markets 6.6.1** (floor `>=6.6.1`), which no longer depends on
+  `psycopg2` or `pip`. Nothing here uses `psycopg2`; MetaTables still brings
+  `psycopg2-binary`. This project declares `pip>=26.2.2` itself, so the image's
+  `requirements.txt` keeps the patched pip. 6.6.1 has no migration, so the schema does
+  not change.
+
+### Added
+
+- `.agents/skills/markets_api/public_api/SKILL.md`, the rules for the routes under
+  `apps/v1`, moved here from the library.
+
 ## [1.1.0] - 2026-12-20
 
 ### Changed

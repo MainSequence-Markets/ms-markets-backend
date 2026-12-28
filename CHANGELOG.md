@@ -4,6 +4,34 @@ All notable changes to the Markets API are recorded here.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-28
+
+### Changed
+
+- Run [ms-markets 6.6.3](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/v6.6.3/CHANGELOG.md)
+  in the API and migration Job. The release fixes historical event revisions when a portfolio
+  adds an asset (MainSequenceMarkets #173) and daily bars with missing optional data
+  (MainSequenceMarkets #172). The Markets schema is unchanged. Applications upgrading their
+  portfolio engine must follow the upstream one-time ledger rebuild procedure for
+  portfolios that have traded.
+
+## [1.1.2] - 2026-12-28
+
+### Changed
+
+- The Markets API is now under the PolyForm Shield License 1.0.0, in place of the Apache
+  License 2.0. The OpenAPI document reports it.
+- **The API runs MetaTables 0.1.97 and Main Sequence 9.0.54** (floors
+  `mainsequence-metatable>=0.1.97`, `mainsequence>=9.0.54`). ms-markets stays at 6.6.1.
+  - The migration runs again. Markets' revision 0037 gave the order, order event and trade
+    tables another key, and the catalog kept the old one, so MetaTables 0.1.94 to 0.1.96
+    refused every migration. The next run corrects the three tables
+    (MainSequenceCorp/MetaTables#197); their rows, UIDs and access stay, and there is no new
+    revision. Reads of orders and order events work again.
+  - The API answers the platform's deployment health check itself.
+  - `websockets` is a dependency. The platform now starts the API with uvicorn's websockets
+    protocol, and without the package the server does not start.
+
 ## [1.1.1] - 2026-12-20
 
 ### Changed

@@ -4,6 +4,17 @@ All notable changes to the Markets API are recorded here.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-28
+
+### Changed
+
+- Run [ms-markets 6.6.3](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/v6.6.3/CHANGELOG.md)
+  in the API and migration Job. The release fixes historical event revisions when a portfolio
+  adds an asset (MainSequenceMarkets #173) and daily bars with missing optional data
+  (MainSequenceMarkets #172). The Markets schema is unchanged. Applications upgrading their
+  portfolio engine must follow the upstream one-time ledger rebuild procedure for
+  portfolios that have traded.
+
 ## [1.1.2] - 2026-12-28
 
 ### Changed

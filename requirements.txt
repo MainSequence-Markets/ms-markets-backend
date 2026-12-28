@@ -347,3 +347,5 @@ uvicorn==0.52.4
     #   mainsequence-metatable
     #   mcp
     #   ms-markets-backend
+websockets==17.4
+    # via ms-markets-backend

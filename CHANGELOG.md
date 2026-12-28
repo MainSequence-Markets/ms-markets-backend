@@ -18,6 +18,8 @@ All notable changes to the Markets API are recorded here.
     (MainSequenceCorp/MetaTables#197); their rows, UIDs and access stay, and there is no new
     revision. Reads of orders and order events work again.
   - The API answers the platform's deployment health check itself.
+  - `websockets` is a dependency. The platform now starts the API with uvicorn's websockets
+    protocol, and without the package the server does not start.
 
 ## [1.1.1] - 2026-12-20
 

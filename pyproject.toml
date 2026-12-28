@@ -20,6 +20,9 @@ dependencies = [
   "pip>=26.2.2",
   "pydantic",
   "uvicorn>=0.48.0",
+  # The platform starts the API with uvicorn's websockets protocol; without this
+  # package the server does not start.
+  "websockets>=13.0",
 ]
 
 [dependency-groups]

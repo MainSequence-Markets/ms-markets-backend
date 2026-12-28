@@ -221,7 +221,8 @@ def create_app() -> FastAPI:
             "email": "dev@main-sequence.io",
         },
         license_info={
-            "name": "Apache-2.0",
+            "name": "PolyForm Shield License 1.0.0",
+            "url": "https://polyformproject.org/licenses/shield/1.0.0",
         },
     )
     app.mount(
@@ -258,6 +259,7 @@ def create_app() -> FastAPI:
             description=API_DESCRIPTION,
             routes=app.routes,
             tags=API_TAGS,
+            license_info=app.license_info,
         )
         openapi_schema["servers"] = [
             {"url": "/", "description": "Current deployment"},

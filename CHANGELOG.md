@@ -4,6 +4,11 @@ All notable changes to the Markets API are recorded here.
 
 ## [Unreleased]
 
+### Changed
+
+- The Markets API is now under the PolyForm Shield License 1.0.0, in place of the Apache
+  License 2.0. The OpenAPI document reports it.
+
 ## [1.1.1] - 2026-12-20
 
 ### Changed

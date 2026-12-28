@@ -50,3 +50,8 @@ uv export --locked --no-dev --no-hashes -o requirements.txt
 - `tests/support/` holds copies of the ms-markets test helpers these tests use.
 - Work on `development`. `main` changes only through a merge-commit pull request from
   `development`.
+
+## License
+
+ms-markets-backend is licensed under the PolyForm Shield License 1.0.0. See
+[LICENSE](LICENSE) for the complete terms.

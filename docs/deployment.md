@@ -26,6 +26,23 @@ rebuilds the image, runs the `migrate-markets` Job and redeploys the API. Pushes
 `main` happen only through release merges, so the `main` deployment follows
 stable releases.
 
+### Recovering a blocked rollout
+
+If the migration Job fails, the API deployment stays blocked. Check the failed
+JobRun and the release's active and desired revisions. A successful response
+from the previous revision can still report the old library version.
+
+For a transient platform failure, wait for the failed run to settle and check
+whether it reached Alembic. After the platform recovers, the hosted migration
+Job can verify the same commit at head. Run it under its normal workload
+identity. A separate JobRun does not resume a blocked workflow.
+
+To roll out the API, trigger a new workflow through the usual development and
+release merge process. Avoid overlapping migration runs. Check that the new
+workflow's migration succeeded, the active revision matches the desired
+revision, and `GET /health` reports both expected versions before verifying
+dependent applications.
+
 ### Legacy 0017 compatibility
 
 Release 2.2.7 bridges populated PostgreSQL databases at `0017` to `0020` in

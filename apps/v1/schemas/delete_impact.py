@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
+from mainsequence_command_center import BulkActionPreflightResponse
+from metatables import MetaTableImpact
 from pydantic import BaseModel, ConfigDict, Field
 
 RelationshipType = Literal["direct", "indirect", "derived"]
@@ -56,3 +58,9 @@ class DeleteImpactResponse(BaseModel):
     delete_endpoint: str
     relationships: list[DeleteImpactRelationship]
     warnings: list[str] = Field(default_factory=list)
+
+
+class BulkDeletePreflightResponse(BulkActionPreflightResponse):
+    impact: MetaTableImpact | None = Field(
+        default=None, description="Affected tables and permissions for the proposed deletion."
+    )

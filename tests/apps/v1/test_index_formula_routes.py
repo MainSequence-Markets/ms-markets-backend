@@ -9,12 +9,12 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
-
-from apps.v1.main import app
-from apps.v1.services import indices as index_service
 from msm.analytics.indices import IndexFormulaDefinition, IndexFormulaInput, IndexFormulaResult
 from msm.api.indices import FormulaIndex, Index
 from msm.services.indices import IndexFormulaDetail
+
+from apps.v1.main import app
+from apps.v1.services import indices as index_service
 
 INDEX_UID = uuid.uuid4()
 DEFINITION_UID = uuid.uuid4()
@@ -134,7 +134,9 @@ def test_activate_and_retire_routes_return_the_stored_version(monkeypatch) -> No
     captured: dict[str, object] = {}
     monkeypatch.setattr(
         "apps.v1.routers.indices.activate_index_formula",
-        lambda *, uid, definition_uid: captured.update(activate=(uid, definition_uid)) or _detail("active"),
+        lambda *, uid, definition_uid: (
+            captured.update(activate=(uid, definition_uid)) or _detail("active")
+        ),
     )
 
     def fake_retire(*, uid, definition_uid, valid_to):
@@ -164,9 +166,11 @@ def test_preview_routes_return_a_tabular_frame(monkeypatch) -> None:
 
     def fake_preview(**kwargs):
         captured.append(kwargs)
-        from msm.api.http import build_tabular_frame
+        from apps.v1.schemas.tabular import build_tabular_frame
 
-        return build_tabular_frame(rows=[{"time_index": 1, "index_identifier": "SPX-TR", "value": 2.0}])
+        return build_tabular_frame(
+            rows=[{"time_index": 1, "index_identifier": "SPX-TR", "value": 2.0}]
+        )
 
     monkeypatch.setattr("apps.v1.routers.indices.preview_index_formula", fake_preview)
     client = TestClient(app)
@@ -206,20 +210,30 @@ def test_save_service_takes_identity_from_the_stored_index(monkeypatch) -> None:
     index = _index()
     captured: dict[str, object] = {}
     monkeypatch.setattr(index_service, "_get_runtime", lambda: SimpleNamespace(context=object()))
-    monkeypatch.setattr(index_service, "get_index", lambda *, uid: index if uid == str(INDEX_UID) else None)
+    monkeypatch.setattr(
+        index_service, "get_index", lambda *, uid: index if uid == str(INDEX_UID) else None
+    )
 
     def fake_upsert(cls, **kwargs):
         captured.update(kwargs)
-        return FormulaIndex(index=index, definition=_definition(uid=DEFINITION_UID, index_uid=INDEX_UID, version=1), inputs=(_input(),))
+        return FormulaIndex(
+            index=index,
+            definition=_definition(uid=DEFINITION_UID, index_uid=INDEX_UID, version=1),
+            inputs=(_input(),),
+        )
 
     monkeypatch.setattr(FormulaIndex, "upsert", classmethod(fake_upsert))
     monkeypatch.setattr(
         index_service,
         "get_core_formula",
-        lambda _context, *, index_uid, definition_uid: _detail() if definition_uid == DEFINITION_UID else None,
+        lambda _context, *, index_uid, definition_uid: (
+            _detail() if definition_uid == DEFINITION_UID else None
+        ),
     )
 
-    detail = index_service.save_index_formula(uid=str(INDEX_UID), definition=_definition(), inputs=[_input()])
+    detail = index_service.save_index_formula(
+        uid=str(INDEX_UID), definition=_definition(), inputs=[_input()]
+    )
 
     assert detail is not None and detail.uid == DEFINITION_UID
     assert captured["unique_identifier"] == "SPX-TR"
@@ -227,22 +241,41 @@ def test_save_service_takes_identity_from_the_stored_index(monkeypatch) -> None:
     assert captured["display_name"] == "S&P 500 total return"
     assert captured["value_format"] == "decimal"
     assert captured["inputs"] == (_input(),)
-    assert index_service.save_index_formula(uid=str(uuid.uuid4()), definition=_definition(), inputs=[_input()]) is None
+    assert (
+        index_service.save_index_formula(
+            uid=str(uuid.uuid4()), definition=_definition(), inputs=[_input()]
+        )
+        is None
+    )
     assert index_service.save_index_formula.__registry_write__ == ("index", "save:formula")
 
 
 def test_activate_and_retire_services_reject_a_formula_of_another_index(monkeypatch) -> None:
     index = _index()
     other = index.model_copy(update={"uid": uuid.uuid4(), "unique_identifier": "OTHER"})
-    stored = FormulaIndex(index=other, definition=_definition(uid=DEFINITION_UID, index_uid=other.uid, version=1), inputs=(_input(),))
+    stored = FormulaIndex(
+        index=other,
+        definition=_definition(uid=DEFINITION_UID, index_uid=other.uid, version=1),
+        inputs=(_input(),),
+    )
     monkeypatch.setattr(index_service, "_get_runtime", lambda: SimpleNamespace(context=object()))
     monkeypatch.setattr(index_service, "get_index", lambda *, uid: index)
-    monkeypatch.setattr(FormulaIndex, "get_by_definition_uid", classmethod(lambda cls, definition_uid: stored))
+    monkeypatch.setattr(
+        FormulaIndex, "get_by_definition_uid", classmethod(lambda cls, definition_uid: stored)
+    )
 
-    assert index_service.activate_index_formula(uid=str(INDEX_UID), definition_uid=str(DEFINITION_UID)) is None
-    assert index_service.retire_index_formula(uid=str(INDEX_UID), definition_uid=str(DEFINITION_UID)) is None
+    assert (
+        index_service.activate_index_formula(uid=str(INDEX_UID), definition_uid=str(DEFINITION_UID))
+        is None
+    )
+    assert (
+        index_service.retire_index_formula(uid=str(INDEX_UID), definition_uid=str(DEFINITION_UID))
+        is None
+    )
     with pytest.raises(LookupError):
-        index_service.preview_index_formula(uid=str(INDEX_UID), start=START, end=END, definition_uid=str(DEFINITION_UID))
+        index_service.preview_index_formula(
+            uid=str(INDEX_UID), start=START, end=END, definition_uid=str(DEFINITION_UID)
+        )
 
 
 def test_preview_service_calculates_an_unsaved_formula_without_persisting(monkeypatch) -> None:
@@ -268,7 +301,11 @@ def test_preview_service_calculates_an_unsaved_formula_without_persisting(monkey
         )
 
     monkeypatch.setattr(FormulaIndex, "calculate_from_sources", fake_calculate)
-    monkeypatch.setattr(FormulaIndex, "upsert", classmethod(lambda cls, **_kwargs: pytest.fail("preview must not persist")))
+    monkeypatch.setattr(
+        FormulaIndex,
+        "upsert",
+        classmethod(lambda cls, **_kwargs: pytest.fail("preview must not persist")),
+    )
 
     frame = index_service.preview_index_formula(
         uid=str(INDEX_UID), start=START, end=END, definition=_definition(), inputs=[_input()]

@@ -141,4 +141,4 @@ three execution operation IDs remain mutation operations:
 
 The language-neutral manifest, schemas, and fixtures in command-center-sdk are
 the contract authority. Provider projects, including this repository's FastAPI
-app, import the implementing Python models and helpers from `msm.api.http`.
+app, import the implementing Python models and helpers from `mainsequence_command_center`.

@@ -4,6 +4,15 @@ All notable changes to the Markets API are recorded here.
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-29
+
+### Changed
+
+- Import collections, discovery, bulk actions and HTTP errors from
+  `mainsequence-command-center[fastapi]`. Use MetaTables for table impacts. The Markets
+  API owns the tabular frame and delete preflight response models. Existing v1 responses
+  and storage remain compatible with ms-markets 6.6.3 and the upcoming HTTP removal.
+
 ## [1.1.3] - 2026-12-28
 
 ### Changed

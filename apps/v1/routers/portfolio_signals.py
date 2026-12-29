@@ -4,6 +4,12 @@ import datetime as dt
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
+from mainsequence_command_center import (
+    RESOURCE_COLLECTION_CONTRACT,
+    ErrorResponse,
+    ResourceCollection,
+)
+from mainsequence_command_center.fastapi import resource_collection_response
 
 from apps.v1.schemas.portfolio_signals import (
     PortfolioSignalDeleteResponse,
@@ -20,12 +26,6 @@ from apps.v1.services.portfolio_signals import (
     get_portfolio_signal,
     list_portfolio_signals,
     update_portfolio_signal,
-)
-from msm.api.http import (
-    RESOURCE_COLLECTION_CONTRACT,
-    ErrorResponse,
-    ResourceCollection,
-    resource_collection_response,
 )
 
 router = APIRouter(prefix="/portfolio-signal", tags=["portfolio-signal"])

@@ -4,6 +4,12 @@ import datetime as dt
 from typing import Annotated
 
 from fastapi import APIRouter, Body, HTTPException, Query, status
+from mainsequence_command_center import (
+    RESOURCE_COLLECTION_CONTRACT,
+    ErrorResponse,
+    ResourceCollection,
+)
+from mainsequence_command_center.fastapi import resource_collection_response
 
 from apps.v1.schemas.calendars import (
     BulkUpsertCalendarExceptionsRequest,
@@ -43,12 +49,6 @@ from apps.v1.services.calendars import (
     update_calendar,
     update_calendar_exception,
     update_calendar_session_rule,
-)
-from msm.api.http import (
-    RESOURCE_COLLECTION_CONTRACT,
-    ErrorResponse,
-    ResourceCollection,
-    resource_collection_response,
 )
 
 router = APIRouter(prefix="/calendar", tags=["calendar"])

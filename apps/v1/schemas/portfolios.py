@@ -115,7 +115,7 @@ class PortfolioDeletePreflightItem(BaseModel):
 
 
 def _bulk_delete_preflight_response() -> type[BaseModel]:
-    from msm.api.http import BulkDeletePreflightResponse
+    from apps.v1.schemas.delete_impact import BulkDeletePreflightResponse
 
     return BulkDeletePreflightResponse
 

@@ -3,7 +3,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from msm.api.base import operation_result_rows
+
 from apps.v1.identity import registry_write
+from apps.v1.schemas.delete_impact import BulkDeletePreflightResponse
 from apps.v1.schemas.portfolio_groups import (
     Portfolio,
     PortfolioGroup,
@@ -12,8 +15,6 @@ from apps.v1.schemas.portfolio_groups import (
     PortfolioGroupMembership,
     PortfolioGroupMembershipBulkDeleteResponse,
 )
-from msm.api.base import operation_result_rows
-from msm.api.http import BulkDeletePreflightResponse
 
 
 def list_portfolio_groups(

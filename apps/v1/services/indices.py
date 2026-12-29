@@ -6,27 +6,9 @@ from collections.abc import Sequence
 from typing import Any
 
 import pandas as pd
-
-from apps.v1.identity import registry_write
-from apps.v1.schemas.common import FrontEndDetailSummary
-from apps.v1.schemas.delete_impact import DeleteImpactResponse
-from apps.v1.schemas.indices import (
-    Index,
-    IndexCreate,
-    IndexDatasetState,
-    IndexDatasetSummary,
-    IndexFormulaDefinition,
-    IndexFormulaDetail,
-    IndexFormulaInput,
-    IndexFormulaSummary,
-    IndexType,
-    IndexUpdate,
-    RelatedMetaTable,
-)
 from msm.analytics.indices import validate_formula_contract
 from msm.api.base import operation_result_rows
 from msm.api.indices import FormulaIndex
-from msm.api.http import TabularFrameResponse, build_tabular_field, build_tabular_frame
 from msm.models import IndexTable, IndexTypeTable
 from msm.repositories.crud import get_model_by_uid, search_model
 from msm.services.indices import (
@@ -59,6 +41,24 @@ from msm.services.indices import (
 from msm.services.indices import (
     list_related_meta_tables as list_core_related_meta_tables,
 )
+
+from apps.v1.identity import registry_write
+from apps.v1.schemas.common import FrontEndDetailSummary
+from apps.v1.schemas.delete_impact import DeleteImpactResponse
+from apps.v1.schemas.indices import (
+    Index,
+    IndexCreate,
+    IndexDatasetState,
+    IndexDatasetSummary,
+    IndexFormulaDefinition,
+    IndexFormulaDetail,
+    IndexFormulaInput,
+    IndexFormulaSummary,
+    IndexType,
+    IndexUpdate,
+    RelatedMetaTable,
+)
+from apps.v1.schemas.tabular import TabularFrameResponse, build_tabular_field, build_tabular_frame
 
 
 def list_indices(
@@ -334,7 +334,9 @@ def preview_index_formula(
         context={
             "index_uid": str(index.uid),
             "index_identifier": index.unique_identifier,
-            "definition_uid": None if formula.definition.uid is None else str(formula.definition.uid),
+            "definition_uid": None
+            if formula.definition.uid is None
+            else str(formula.definition.uid),
             "persisted": definition_uid is not None,
             "start": start.isoformat(),
             "end": end.isoformat(),
@@ -384,7 +386,9 @@ def _formula_values_frame(
         for column in ("time_index", "source_as_of"):
             moment = record.get(column)
             payload[column] = (
-                None if moment is None or moment != moment else int(pd.Timestamp(moment).timestamp() * 1000)
+                None
+                if moment is None or moment != moment
+                else int(pd.Timestamp(moment).timestamp() * 1000)
             )
         rows.append(payload)
     return build_tabular_frame(
@@ -408,7 +412,12 @@ def _formula_values_frame(
                 "sorted": True,
             }
         },
-        source={"kind": "api", "id": operation_id, "label": index.unique_identifier, "context": context},
+        source={
+            "kind": "api",
+            "id": operation_id,
+            "label": index.unique_identifier,
+            "context": context,
+        },
     )
 
 

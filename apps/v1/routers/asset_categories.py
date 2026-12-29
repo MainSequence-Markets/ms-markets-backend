@@ -3,6 +3,15 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Body, HTTPException, Query, status
+from mainsequence_command_center import (
+    BULK_ACTION_PREFLIGHT_CONTRACT,
+    RESOURCE_COLLECTION_CONTRACT,
+    BulkActionExecutionRequest,
+    ErrorResponse,
+    ResourceCollection,
+    explicit_uuid_selection,
+)
+from mainsequence_command_center.fastapi import resource_collection_response
 
 from apps.v1.schemas.asset_categories import (
     AssetCategory,
@@ -11,6 +20,7 @@ from apps.v1.schemas.asset_categories import (
     CreateAssetCategoryRequest,
     PatchAssetCategoryRequest,
 )
+from apps.v1.schemas.delete_impact import BulkDeletePreflightResponse
 from apps.v1.services.asset_categories import (
     bulk_delete_asset_categories,
     create_asset_category,
@@ -19,16 +29,6 @@ from apps.v1.services.asset_categories import (
     list_asset_categories,
     preflight_bulk_delete_asset_categories,
     update_asset_category,
-)
-from msm.api.http import (
-    BULK_ACTION_PREFLIGHT_CONTRACT,
-    RESOURCE_COLLECTION_CONTRACT,
-    BulkActionExecutionRequest,
-    BulkDeletePreflightResponse,
-    ErrorResponse,
-    ResourceCollection,
-    explicit_uuid_selection,
-    resource_collection_response,
 )
 
 router = APIRouter(prefix="/asset-category", tags=["asset-category"])

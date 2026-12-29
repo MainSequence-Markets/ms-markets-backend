@@ -10,7 +10,7 @@ from apps.v1.schemas.assets import (
     AssetDetailResponse,
 )
 from apps.v1.schemas.common import FrontEndDetailSummary
-from msm.api.http import (
+from apps.v1.schemas.tabular import (
     CORE_TABULAR_FRAME_CONTRACT,
     TabularFrameResponse,
     build_tabular_field,
@@ -46,8 +46,9 @@ def list_assets(
 def get_assets_by_uids(*, uids: Sequence[str]) -> list[Asset]:
     """Return the assets whose uid is listed, in request order; unknown uids are omitted."""
 
-    from apps.v1.services.lookups import normalize_lookup_uids, rows_by_uids
     from msm.models import AssetTable
+
+    from apps.v1.services.lookups import normalize_lookup_uids, rows_by_uids
 
     runtime = _get_runtime()
     rows = rows_by_uids(runtime.context, model=AssetTable, uids=normalize_lookup_uids(uids))

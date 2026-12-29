@@ -6,7 +6,7 @@ The FastAPI v1 resource surface is a strict consumer of
 and valid and invalid fixtures are the wire-contract authority.
 
 The implementing Python contracts and builders are public from
-`msm.api.http`, which this repository's FastAPI app imports directly.
+`mainsequence_command_center`, which this repository's FastAPI app imports directly.
 
 ## Collections
 

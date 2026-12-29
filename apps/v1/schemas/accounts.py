@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Any
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -144,8 +143,7 @@ class AccountTargetAllocationCandidate(BaseModel):
 AccountDeletedRows = dict[str, int]
 
 _PORTFOLIO_DATASET_ROWS = (
-    "per dataset: weights, values, rebalance_state, analytics, event_ledger, state and "
-    "cash_flows"
+    "per dataset: weights, values, rebalance_state, analytics, event_ledger, state and cash_flows"
 )
 
 
@@ -272,7 +270,7 @@ class AccountDeletePreflightItem(BaseModel):
 
 
 def _bulk_delete_preflight_response() -> type[BaseModel]:
-    from msm.api.http import BulkDeletePreflightResponse
+    from apps.v1.schemas.delete_impact import BulkDeletePreflightResponse
 
     return BulkDeletePreflightResponse
 

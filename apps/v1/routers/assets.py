@@ -3,6 +3,12 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
+from mainsequence_command_center import (
+    RESOURCE_COLLECTION_CONTRACT,
+    ErrorResponse,
+    ResourceCollection,
+)
+from mainsequence_command_center.fastapi import resource_collection_response
 
 from apps.v1.schemas.assets import (
     Asset,
@@ -11,6 +17,7 @@ from apps.v1.schemas.assets import (
 )
 from apps.v1.schemas.common import FrontEndDetailSummary
 from apps.v1.schemas.indices import RelatedMetaTable
+from apps.v1.schemas.tabular import CORE_TABULAR_FRAME_CONTRACT, TabularFrameResponse
 from apps.v1.services.assets import (
     delete_asset,
     get_asset,
@@ -20,14 +27,6 @@ from apps.v1.services.assets import (
     get_assets_by_uids,
     list_asset_related_meta_tables,
     list_assets_response,
-)
-from msm.api.http import (
-    CORE_TABULAR_FRAME_CONTRACT,
-    RESOURCE_COLLECTION_CONTRACT,
-    ErrorResponse,
-    ResourceCollection,
-    TabularFrameResponse,
-    resource_collection_response,
 )
 
 router = APIRouter(prefix="/asset", tags=["asset"])

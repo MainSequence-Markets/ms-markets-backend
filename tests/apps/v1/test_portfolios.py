@@ -1292,7 +1292,7 @@ def test_public_delete_portfolio_weights_uses_portfolio_identifier(monkeypatch) 
 
 
 def test_multi_portfolio_values_frame_route_groups_uids_into_one_frame(monkeypatch) -> None:
-    from msm.api.http import build_tabular_frame
+    from apps.v1.schemas.tabular import build_tabular_frame
 
     captured: dict[str, object] = {}
     first, second = uuid.uuid4(), uuid.uuid4()
@@ -1300,14 +1300,25 @@ def test_multi_portfolio_values_frame_route_groups_uids_into_one_frame(monkeypat
     def fake_frame(**kwargs):
         captured.update(kwargs)
         return build_tabular_frame(
-            rows=[{"time_index": "2026-01-02T00:00:00+00:00", "portfolio_identifier": "a", "close": 1.0}]
+            rows=[
+                {
+                    "time_index": "2026-01-02T00:00:00+00:00",
+                    "portfolio_identifier": "a",
+                    "close": 1.0,
+                }
+            ]
         )
 
     monkeypatch.setattr("apps.v1.routers.portfolios.get_portfolios_values_frame", fake_frame)
 
     response = TestClient(app).get(
         "/api/v1/portfolio/values/",
-        params=[("portfolio_uid__in", f"{first},{second}"), ("order", "asc"), ("limit", 10), ("offset", 20)],
+        params=[
+            ("portfolio_uid__in", f"{first},{second}"),
+            ("order", "asc"),
+            ("limit", 10),
+            ("offset", 20),
+        ],
     )
 
     assert response.status_code == 200
@@ -1328,11 +1339,16 @@ def test_multi_portfolio_values_frame_route_groups_uids_into_one_frame(monkeypat
         raise LookupError("Portfolios were not found: ['x']")
 
     monkeypatch.setattr("apps.v1.routers.portfolios.get_portfolios_values_frame", unknown)
-    assert TestClient(app).get("/api/v1/portfolio/values/", params={"portfolio_uid__in": str(first)}).status_code == 404
+    assert (
+        TestClient(app)
+        .get("/api/v1/portfolio/values/", params={"portfolio_uid__in": str(first)})
+        .status_code
+        == 404
+    )
 
 
 def test_multi_portfolio_weights_frame_route_passes_snapshot_selection(monkeypatch) -> None:
-    from msm.api.http import build_tabular_frame
+    from apps.v1.schemas.tabular import build_tabular_frame
 
     captured: dict[str, object] = {}
     monkeypatch.setattr(
@@ -1366,7 +1382,11 @@ def test_multi_portfolio_frame_services_read_markets_own_tables_once(monkeypatch
     monkeypatch.setattr(
         portfolio_service,
         "get_portfolios_by_uids",
-        lambda *, uids: [portfolio_service._validate_portfolio_row(row) for row in (first, second) if row["uid"] in uids],
+        lambda *, uids: [
+            portfolio_service._validate_portfolio_row(row)
+            for row in (first, second)
+            if row["uid"] in uids
+        ],
     )
     values_calls: list[tuple] = []
     weights_calls: list[tuple] = []
@@ -1375,16 +1395,33 @@ def test_multi_portfolio_frame_services_read_markets_own_tables_once(monkeypatch
     def fake_values(identifiers, **kwargs):
         values_calls.append((identifiers, kwargs))
         return [
-            {"portfolio_uid": uuid.UUID(first["uid"]), "portfolio_identifier": "example-sleeve",
-             "time_index": now - dt.timedelta(days=1), "close": 1.0, "return": 0.0},
-            {"portfolio_uid": uuid.UUID(second["uid"]), "portfolio_identifier": "income-fund",
-             "time_index": now, "close": 2.0, "return": 0.1},
+            {
+                "portfolio_uid": uuid.UUID(first["uid"]),
+                "portfolio_identifier": "example-sleeve",
+                "time_index": now - dt.timedelta(days=1),
+                "close": 1.0,
+                "return": 0.0,
+            },
+            {
+                "portfolio_uid": uuid.UUID(second["uid"]),
+                "portfolio_identifier": "income-fund",
+                "time_index": now,
+                "close": 2.0,
+                "return": 0.1,
+            },
         ]
 
     def fake_weights(identifiers, **kwargs):
         weights_calls.append((identifiers, kwargs))
-        return [{"portfolio_uid": first["uid"], "portfolio_identifier": "example-sleeve",
-                 "time_index": now, "asset_identifier": "a", "weight": 1.0}]
+        return [
+            {
+                "portfolio_uid": first["uid"],
+                "portfolio_identifier": "example-sleeve",
+                "time_index": now,
+                "asset_identifier": "a",
+                "weight": 1.0,
+            }
+        ]
 
     monkeypatch.setattr(portfolio_service, "_portfolio_values", fake_values)
     monkeypatch.setattr(portfolio_service, "_latest_portfolio_weights", fake_weights)
@@ -1395,12 +1432,19 @@ def test_multi_portfolio_frame_services_read_markets_own_tables_once(monkeypatch
     weights = portfolio_service.get_portfolios_weights_frame(uids=[first["uid"]], weights_date=now)
 
     # One read for both portfolios, with the API runtime context.
-    assert values_calls == [(["example-sleeve", "income-fund"], {"start": None, "end": None, "repository_context": "ctx"})]
+    assert values_calls == [
+        (
+            ["example-sleeve", "income-fund"],
+            {"start": None, "end": None, "repository_context": "ctx"},
+        )
+    ]
     assert [row["portfolio_identifier"] for row in values.rows] == ["income-fund"]
     assert values.rows[0]["portfolio_uid"] == second["uid"]
     assert values.rows[0]["time_index"] == now.isoformat()
     assert values.source.context["portfolio_uids"] == [first["uid"], second["uid"]]
-    assert weights_calls == [(["example-sleeve"], {"weights_date": now, "as_of": True, "repository_context": "ctx"})]
+    assert weights_calls == [
+        (["example-sleeve"], {"weights_date": now, "as_of": True, "repository_context": "ctx"})
+    ]
     assert weights.rows[0]["asset_identifier"] == "a"
     with pytest.raises(LookupError, match="not found"):
         portfolio_service.get_portfolios_values_frame(uids=[str(uuid.uuid4())])

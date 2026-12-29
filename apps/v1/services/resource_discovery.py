@@ -6,8 +6,7 @@ from dataclasses import replace
 from typing import Any
 
 from fastapi import HTTPException, Request
-
-from msm.api.http import (
+from mainsequence_command_center import (
     BulkActionOption,
     ResourceDiscovery,
     ResourceDiscoverySpec,

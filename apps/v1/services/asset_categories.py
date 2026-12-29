@@ -9,7 +9,7 @@ from apps.v1.schemas.asset_categories import (
     AssetCategoryDetailResponse,
     BulkDeleteAssetCategoriesResponse,
 )
-from msm.api.http import BulkDeletePreflightResponse
+from apps.v1.schemas.delete_impact import BulkDeletePreflightResponse
 
 
 def list_asset_categories(

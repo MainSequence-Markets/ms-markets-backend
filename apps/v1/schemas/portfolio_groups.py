@@ -3,9 +3,8 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
+from mainsequence_command_center import BulkDeletedRow, BulkDeleteFailure
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-from msm.api.http import BulkDeletedRow, BulkDeleteFailure
 
 
 def _portfolio_contract():

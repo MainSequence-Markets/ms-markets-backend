@@ -18,7 +18,7 @@ This API is intentionally thin:
 
 - route declarations, validation, and OpenAPI metadata live under `apps/v1`
 - provider-neutral collection, discovery, bulk-preflight, operation, and
-  structured-error machinery lives in the installable `msm.api.http` package
+  structured-error machinery lives in the installable `mainsequence_command_center` package
 - reusable asset category workflows live under `src/msm/services`
 - asset, category, and index frontend route composition is backed by
   `src/msm/services/asset_master_lists.py`

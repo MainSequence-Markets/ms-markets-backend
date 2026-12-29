@@ -4,24 +4,24 @@ import datetime as dt
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
+from mainsequence_command_center import (
+    RESOURCE_COLLECTION_CONTRACT,
+    ErrorResponse,
+    ResourceCollection,
+)
+from mainsequence_command_center.fastapi import resource_collection_response
 
 from apps.v1.schemas.common import FrontEndDetailSummary
 from apps.v1.schemas.virtual_funds import (
+    VirtualFund,
     VirtualFundDetailResponse,
     VirtualFundHoldingsSnapshotResponse,
-    VirtualFund,
 )
 from apps.v1.services.virtual_funds import (
     get_virtual_fund_detail,
     get_virtual_fund_holdings,
     get_virtual_fund_summary,
     list_virtual_funds,
-)
-from msm.api.http import (
-    RESOURCE_COLLECTION_CONTRACT,
-    ErrorResponse,
-    ResourceCollection,
-    resource_collection_response,
 )
 
 router = APIRouter(prefix="/virtualfund", tags=["virtualfund"])

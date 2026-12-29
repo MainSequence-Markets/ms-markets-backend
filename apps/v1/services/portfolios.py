@@ -15,11 +15,7 @@ from apps.v1.schemas.portfolios import (
     PortfolioWeightsDeleteResponse,
     PortfolioWeightsSnapshotResponse,
 )
-from msm.api.http import (
-    TabularFrameResponse,
-    build_tabular_field,
-    build_tabular_frame,
-)
+from apps.v1.schemas.tabular import TabularFrameResponse, build_tabular_field, build_tabular_frame
 
 PORTFOLIOS_VALUES_OPERATION_ID = "getPortfoliosValuesFrame"
 PORTFOLIOS_WEIGHTS_OPERATION_ID = "getPortfoliosWeightsFrame"
@@ -93,8 +89,9 @@ def retire_portfolio(*, uid: str) -> Portfolio | None:
 def bulk_retire_portfolios(*, uids: list[str]) -> Any:
     """Retire every selected portfolio that may be retired and report the rest (issue 124)."""
 
-    from apps.v1.schemas.portfolios import PortfolioBulkRetireResponse
     from msm.services.portfolio_lifecycle import bulk_retire_portfolio_records
+
+    from apps.v1.schemas.portfolios import PortfolioBulkRetireResponse
 
     runtime = _get_lifecycle_runtime()
     result = bulk_retire_portfolio_records(runtime.context, uids=uids)
@@ -222,8 +219,9 @@ def get_portfolio_values_frame(
 def get_portfolios_by_uids(*, uids: Sequence[str]) -> list[Portfolio]:
     """Return the portfolios whose uid is listed, in request order; unknown uids are omitted."""
 
-    from apps.v1.services.lookups import normalize_lookup_uids, rows_by_uids
     from msm.models import PortfolioTable
+
+    from apps.v1.services.lookups import normalize_lookup_uids, rows_by_uids
 
     runtime = _get_runtime()
     rows = rows_by_uids(runtime.context, model=PortfolioTable, uids=normalize_lookup_uids(uids))

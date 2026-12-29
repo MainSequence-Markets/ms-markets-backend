@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from metatables import MetaTableImpact as TableImpact
+from msm.services.table_impact import DeleteRowsImpact
 
 from apps.v1.main import app
 from apps.v1.services import asset_categories, portfolio_groups
-from msm.api.http import TableImpact
-from msm.services.table_impact import DeleteRowsImpact
 
 
 @pytest.mark.parametrize(
@@ -162,7 +162,9 @@ def test_bulk_action_execution_deletes_without_a_blocking_preflight(monkeypatch)
     )
 
     assert response.status_code == 200
-    assert response.json()["failed"] == [{"uid": resource_uid, "detail": "Protected reference exists."}]
+    assert response.json()["failed"] == [
+        {"uid": resource_uid, "detail": "Protected reference exists."}
+    ]
 
 
 def test_bulk_action_execution_rejects_unadvertised_selection_mode() -> None:

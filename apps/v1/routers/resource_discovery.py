@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
+from mainsequence_command_center import (
+    RESOURCE_DISCOVERY_CONTRACT,
+    ErrorResponse,
+    ResourceDiscovery,
+)
 
 from apps.v1.services.resource_discovery import get_resource_discovery
-from msm.api.http import RESOURCE_DISCOVERY_CONTRACT, ErrorResponse, ResourceDiscovery
 
 router = APIRouter(tags=["resource-discovery"])
 

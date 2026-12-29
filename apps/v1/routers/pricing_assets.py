@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from mainsequence_command_center import ErrorResponse
 
 from apps.v1.schemas.pricing_assets import (
     AssetPricingOperationRequest,
@@ -17,12 +18,12 @@ from apps.v1.schemas.pricing_assets import (
     BondYieldResponse,
     BondZSpreadResponse,
 )
+from apps.v1.schemas.tabular import CORE_TABULAR_FRAME_CONTRACT, TabularFrameResponse
 from apps.v1.services.pricing_assets import (
     execute_pricing_asset_cashflows_frame,
     execute_pricing_asset_net_cashflows_frame,
     execute_pricing_asset_operation,
 )
-from msm.api.http import CORE_TABULAR_FRAME_CONTRACT, ErrorResponse, TabularFrameResponse
 
 router = APIRouter(prefix="/pricing/assets", tags=["pricing-asset"])
 

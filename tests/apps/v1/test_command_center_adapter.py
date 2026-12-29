@@ -5,7 +5,7 @@ from importlib.metadata import version
 from fastapi.testclient import TestClient
 
 from apps.v1.main import app
-from apps.v1.version import API_VERSION
+from apps.v1.schemas.tabular import CORE_TABULAR_FRAME_CONTRACT
 from apps.v1.services.command_center_adapter import (
     CONTRACT_OPERATION_ID,
     HEALTH_OPERATION_ID,
@@ -13,7 +13,7 @@ from apps.v1.services.command_center_adapter import (
     QUERY_OPERATION_IDS,
     RESOURCE_OPERATION_IDS,
 )
-from msm.api.http import CORE_TABULAR_FRAME_CONTRACT
+from apps.v1.version import API_VERSION
 
 
 def _contract_payload() -> dict:

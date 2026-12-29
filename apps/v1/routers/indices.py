@@ -4,7 +4,15 @@ import datetime as dt
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from mainsequence_command_center import (
+    RESOURCE_COLLECTION_CONTRACT,
+    ErrorResponse,
+    ResourceCollection,
+)
+from mainsequence_command_center.fastapi import resource_collection_response
+from msm.services.indices import IndexActor, actor_from_user
 
+from apps.v1.identity import acting_identity
 from apps.v1.schemas.common import FrontEndDetailSummary
 from apps.v1.schemas.delete_impact import DeleteImpactResponse
 from apps.v1.schemas.indices import (
@@ -22,6 +30,7 @@ from apps.v1.schemas.indices import (
     IndexUpdate,
     RelatedMetaTable,
 )
+from apps.v1.schemas.tabular import CORE_TABULAR_FRAME_CONTRACT, TabularFrameResponse
 from apps.v1.services.indices import (
     activate_index_formula,
     create_index,
@@ -44,16 +53,6 @@ from apps.v1.services.indices import (
     save_index_formula,
     update_index,
 )
-from msm.api.http import (
-    CORE_TABULAR_FRAME_CONTRACT,
-    RESOURCE_COLLECTION_CONTRACT,
-    ErrorResponse,
-    ResourceCollection,
-    TabularFrameResponse,
-    resource_collection_response,
-)
-from apps.v1.identity import acting_identity
-from msm.services.indices import IndexActor, actor_from_user
 
 router = APIRouter(prefix="/index", tags=["index"])
 index_type_router = APIRouter(prefix="/index-type", tags=["index"])
@@ -338,7 +337,9 @@ def save_index_formula_record(uid: str, payload: IndexFormulaSaveRequest) -> Ind
         "x-ui-output-root": "response:$",
     },
 )
-def preview_index_formula_draft(uid: str, payload: IndexFormulaPreviewRequest) -> TabularFrameResponse:
+def preview_index_formula_draft(
+    uid: str, payload: IndexFormulaPreviewRequest
+) -> TabularFrameResponse:
     try:
         result = preview_index_formula(
             uid=uid,

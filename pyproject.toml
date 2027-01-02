@@ -14,7 +14,7 @@ dependencies = [
   "fastapi>=0.136.3",
   "mainsequence>=9.0.58,<10",
   "mainsequence-metatable>=0.1.103,<0.2",
-  "ms-markets>=6.7.0",
+  "ms-markets>=6.7.1",
   "pandas",
   # The image installs requirements.txt; this keeps its pip patched now that
   # ms-markets no longer depends on pip.
@@ -30,7 +30,7 @@ dependencies = [
 dev = [
   "httpx>=0.28.1",
   "jsonschema>=4.23",
-  "ms-markets[portfolios,pricing]>=6.7.0",
+  "ms-markets[portfolios,pricing]>=6.7.1",
   "pytest>=8",
   "pytest-xdist>=3.6",
   "pyyaml",

@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
 from apps.v1.main import app
@@ -445,8 +446,9 @@ def test_rows_describe_their_remote_operations(remote) -> None:
 
 
 def test_provider_row_classes_keep_the_runtime_backend(remote) -> None:
-    provider_table = SimpleNamespace(__table__=SimpleNamespace(info={"namespace": "my_provider"}))
-    markets_table = SimpleNamespace(__table__=SimpleNamespace(info={"namespace": "mainsequence_markets"}))
+    metadata = sa.MetaData()
+    provider_table = SimpleNamespace(__table__=sa.Table("row", metadata, schema="my_provider"))
+    markets_table = SimpleNamespace(__table__=sa.Table("row", metadata, schema="mainsequence_markets"))
 
     assert is_markets_owned(type("ProviderRow", (), {"__table__": provider_table})) is False
     assert is_markets_owned(type("CoreRow", (), {"__table__": markets_table})) is True

@@ -828,7 +828,7 @@ wheels = [
 
 [[package]]
 name = "ms-markets"
-version = "6.7.0"
+version = "6.7.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -846,9 +846,9 @@ dependencies = [
     { name = "requests" },
     { name = "sqlalchemy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/94/5f8347b9990aa3b2a0180cf0027951030399992186416f99a3304feb7545/ms_markets-6.7.0.tar.gz", hash = "sha256:1ab87182f4efc8dc485a2fb92be77e3403dd1aba0e14568c38e25cbb1ccf29cf", size = 3125689, upload-time = "2027-01-02T11:59:06.425Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/19/80/6c2d54e9f31644ec35ef56f88d8f3525ee1249c3ae458498daeb236130d9/ms_markets-6.7.1.tar.gz", hash = "sha256:71ece29d03213875035107b5b7697f5cb5ef6fe8c74de1a39f34faa3ad2521a2", size = 3126042, upload-time = "2027-01-02T12:54:43.954Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/13/596997afe99a7ac59ce5bf5b95b7ce1aff585b3902e7e89aeb97942fda20/ms_markets-6.7.0-py3-none-any.whl", hash = "sha256:34570591fe2be749a84d3898149e7301d0d02abac74d248feef5ae58376ea0ae", size = 1006964, upload-time = "2027-01-02T11:59:04.483Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/1d/6eec0a6ffb6cf8cd6ac4b94129284728002a97203ce28b2bc9c49ff97e2d/ms_markets-6.7.1-py3-none-any.whl", hash = "sha256:8a34424236e56d9067753ccbd5834859871237b8b2f9c462e0fa4b407b2b231e", size = 1006943, upload-time = "2027-01-02T12:54:42.466Z" },
 ]
 
 [package.optional-dependencies]
@@ -896,7 +896,7 @@ requires-dist = [
     { name = "mainsequence", specifier = ">=9.0.58,<10" },
     { name = "mainsequence-command-center", extras = ["fastapi"], specifier = ">=0.1.0,<0.2" },
     { name = "mainsequence-metatable", specifier = ">=0.1.103,<0.2" },
-    { name = "ms-markets", specifier = ">=6.7.0" },
+    { name = "ms-markets", specifier = ">=6.7.1" },
     { name = "pandas" },
     { name = "pip", specifier = ">=26.2.2" },
     { name = "pydantic" },
@@ -908,7 +908,7 @@ requires-dist = [
 dev = [
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "jsonschema", specifier = ">=4.23" },
-    { name = "ms-markets", extras = ["portfolios", "pricing"], specifier = ">=6.7.0" },
+    { name = "ms-markets", extras = ["portfolios", "pricing"], specifier = ">=6.7.1" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "pyyaml" },

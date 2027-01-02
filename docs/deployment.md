@@ -43,9 +43,9 @@ workflow's migration succeeded, the active revision matches the desired
 revision, and `GET /health` reports both expected versions before verifying
 dependent applications.
 
-### Adopting ms-markets 6.7.0
+### Adopting ms-markets 6.7
 
-6.7.0 creates the Markets tables again, in the schema `mainsequence_markets`, from one
+6.7 creates the Markets tables again, in the schema `mainsequence_markets`, from one
 first revision. It does not upgrade a database that holds tables of 6.6 or earlier. In each
 Environment, development first:
 
@@ -182,7 +182,7 @@ declaration:
   `grant_role(branch_uid, "editor", principal_kind="branch")`. Do not grant the Job's
   workload User instead: that binding is lost when the platform recreates the Job.
 
-The namespace is new in 6.7.0, so its first run in each Environment is the first case, also
+The namespace is new in 6.7, so its first run in each Environment is the first case, also
 where the earlier `mainsequence.markets` had its roles. Those do not carry over: a person or
 Team that owned it needs `owner` on `mainsequence_markets`.
 

@@ -8,12 +8,12 @@ All notable changes to the Markets API are recorded here.
 
 **Do not deploy it in an Environment that still has Markets tables of ms-markets 6.6 or
 earlier.** The migration Job stops there until they are dropped. See
-[Adopting ms-markets 6.7.0](docs/deployment.md#adopting-ms-markets-670).
+[Adopting ms-markets 6.7](docs/deployment.md#adopting-ms-markets-67).
 
 ### Changed
 
-- **The API runs [ms-markets 6.7.0](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/v6.7.0/CHANGELOG.md)**,
-  MetaTables 0.1.104 and Main Sequence 9.0.60 (floors `ms-markets>=6.7.0`,
+- **The API runs [ms-markets 6.7.1](https://github.com/MainSequence-Markets/MainSequenceMarkets/blob/v6.7.1/CHANGELOG.md)**,
+  MetaTables 0.1.104 and Main Sequence 9.0.60 (floors `ms-markets>=6.7.1`,
   `mainsequence-metatable>=0.1.103`, `mainsequence>=9.0.58`).
   - Every Markets table has a new name in the schema `mainsequence_markets`, and the
     migration Job creates them from one first revision. `GET /api/v1/settings/` answers

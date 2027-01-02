@@ -3,7 +3,7 @@
 These routes serve `msm.client`'s remote backend
 ([ADR 0047](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0047-markets-api-application-boundary/), decision 2).
 An application that selects the remote backend runs `msm.api` row class methods
-here instead of holding MetaTables grants on `mainsequence.markets`. See
+here instead of holding MetaTables grants on `mainsequence_markets`. See
 [Client](https://mainsequence-markets.github.io/MainSequenceMarkets/knowledge/msm/client/) for the application side.
 
 ## Describe Row Operations
@@ -101,6 +101,13 @@ The `500`, `502` and `503` answers are the same on every route of the API, not o
 on these; see [Upstream errors](README.md#upstream-errors). `msm.client` raises
 `MarketsInvalidStatementError` for the `500` and `MarketsUpstreamError` for the
 `502` and `503`.
+
+`upsert_many` of `asset`, `currency-spot` and `future` answers `upserted`, the rows it
+wrote, and `failed`, the `unique_identifier` and `detail` of each item it refused. An item
+is refused when it names a calendar that does not exist or an asset type that is not
+registered, for example, and it does not stop the others. An asset is written with its
+details and its calendar link, or not at all. Every other `upsert_many` answers a list of
+rows.
 
 `upsert_many` takes a list of any length. A long list is written in several
 statements, each its own transaction, so a failure part of the way leaves the

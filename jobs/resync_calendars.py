@@ -22,7 +22,7 @@ import sys
 
 from metatables import api_endpoint_scope
 
-CALENDAR_MODELS = ("Calendar", "CalendarSessionRule", "CalendarException")
+CALENDAR_MODELS = ("calendar", "calendar_session_rule", "calendar_exception")
 
 
 def main(argv: list[str] | None = None) -> int:

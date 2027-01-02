@@ -75,7 +75,7 @@ def _get_runtime():
     from apps.v1.runtime_bootstrap import resolve_apps_v1_runtime
 
     return resolve_apps_v1_runtime(
-        models=["Account", "Portfolio", "VirtualFund"],
+        models=["account", "portfolio", "virtual_fund"],
         row_model_name="GET /api/v1/virtualfund/",
     )
 
@@ -85,13 +85,13 @@ def _get_holdings_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Account",
-            "Portfolio",
-            "VirtualFund",
-            "VirtualFundHoldingsSet",
-            "VirtualFundHoldingsStorage",
-            "Asset",
-            "AssetSnapshotsStorage",
+            "account",
+            "portfolio",
+            "virtual_fund",
+            "virtual_fund_holdings_set",
+            "virtual_fund_holdings",
+            "asset",
+            "asset_snapshots",
         ],
         row_model_name="GET /api/v1/virtualfund/{uid}/holdings/",
     )

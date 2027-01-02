@@ -452,30 +452,30 @@ def _get_delete_runtime():
 
     return resolve_apps_v1_portfolio_runtime(
         models=[
-            "Account",
-            "AccountHoldingsSet",
-            "AccountHoldingsStorage",
-            "AccountTargetAllocation",
-            "PositionSet",
-            "TargetPositionsStorage",
-            "VirtualFund",
-            "VirtualFundHoldingsSet",
-            "VirtualFundHoldingsStorage",
-            "AccountAllocationLinesStorage",
-            "OrderManager",
-            "Order",
-    "Order",
-            "OrdersStorage",
-            "TradesStorage",
-            "OrderEventsStorage",
-            "Portfolio",
-            "PortfolioWeightsStorage",
-            "PortfoliosStorage",
-            "PortfolioRebalanceStateStorage",
-            "PortfolioAnalyticsStorage",
-            "PortfolioEventLedgerStorage",
-            "PortfolioStateStorage",
-            "PortfolioCashFlowsStorage",
+            "account",
+            "account_holdings_set",
+            "account_holdings",
+            "account_target_allocation",
+            "position_set",
+            "target_positions",
+            "virtual_fund",
+            "virtual_fund_holdings_set",
+            "virtual_fund_holdings",
+            "account_allocation_lines",
+            "order_manager",
+            "order",
+    "order",
+            "order_state",
+            "trades",
+            "order_events",
+            "portfolio",
+            "portfolio_weights",
+            "portfolio_values",
+            "portfolio_rebalance_state",
+            "portfolio_analytics",
+            "portfolio_event_ledger",
+            "portfolio_state",
+            "portfolio_cash_flows",
         ],
         row_model_name="DELETE /api/v1/account/{uid}/",
     )
@@ -486,12 +486,12 @@ def _get_registration_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "AssetType",
-            "Asset",
-            "AssetSnapshotsStorage",
-            "Account",
-            "AccountHoldingsSet",
-            "AccountHoldingsStorage",
+            "asset_type",
+            "asset",
+            "asset_snapshots",
+            "account",
+            "account_holdings_set",
+            "account_holdings",
         ],
         row_model_name="POST /api/v1/account/registration/",
     )
@@ -501,7 +501,7 @@ def _get_runtime():
     from apps.v1.runtime_bootstrap import resolve_apps_v1_runtime
 
     return resolve_apps_v1_runtime(
-        models=["Account"],
+        models=["account"],
         row_model_name="GET /api/v1/account/",
     )
 
@@ -511,11 +511,11 @@ def _get_holdings_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Account",
-            "Asset",
-            "AccountHoldingsSet",
-            "AccountHoldingsStorage",
-            "AssetSnapshotsStorage",
+            "account",
+            "asset",
+            "account_holdings_set",
+            "account_holdings",
+            "asset_snapshots",
         ],
         row_model_name="GET /api/v1/account/{account_uid}/holdings/",
     )
@@ -526,14 +526,14 @@ def _get_holdings_by_fund_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Account",
-            "AccountHoldingsSet",
-            "AccountHoldingsStorage",
-            "VirtualFund",
-            "VirtualFundHoldingsSet",
-            "VirtualFundHoldingsStorage",
-            "Asset",
-            "AssetSnapshotsStorage",
+            "account",
+            "account_holdings_set",
+            "account_holdings",
+            "virtual_fund",
+            "virtual_fund_holdings_set",
+            "virtual_fund_holdings",
+            "asset",
+            "asset_snapshots",
         ],
         row_model_name="GET /api/v1/account/{account_uid}/holdings/by-fund/",
     )
@@ -544,18 +544,18 @@ def _get_virtual_fund_allocation_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Account",
-            "AccountHoldingsSet",
-            "AccountHoldingsStorage",
-            "AccountTargetAllocation",
-            "PositionSet",
-            "TargetPositionsStorage",
-            "Asset",
-            "Portfolio",
-            "VirtualFund",
-            "VirtualFundHoldingsSet",
-            "VirtualFundHoldingsStorage",
-            "AccountAllocationLinesStorage",
+            "account",
+            "account_holdings_set",
+            "account_holdings",
+            "account_target_allocation",
+            "position_set",
+            "target_positions",
+            "asset",
+            "portfolio",
+            "virtual_fund",
+            "virtual_fund_holdings_set",
+            "virtual_fund_holdings",
+            "account_allocation_lines",
         ],
         row_model_name="POST /api/v1/account/{account_uid}/virtual-fund-allocations/",
     )
@@ -566,15 +566,15 @@ def _get_target_positions_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Account",
-            "AccountAllocationModel",
-            "AccountTargetAllocation",
-            "PositionSet",
-            "Portfolio",
-            "TargetPositionsStorage",
-            "VirtualFund",
-            "Asset",
-            "AssetSnapshotsStorage",
+            "account",
+            "account_allocation_model",
+            "account_target_allocation",
+            "position_set",
+            "portfolio",
+            "target_positions",
+            "virtual_fund",
+            "asset",
+            "asset_snapshots",
         ],
         row_model_name="GET /api/v1/account/{account_uid}/target-positions/",
     )
@@ -585,9 +585,9 @@ def _get_target_allocation_candidates_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Asset",
-            "AssetSnapshotsStorage",
-            "Portfolio",
+            "asset",
+            "asset_snapshots",
+            "portfolio",
         ],
         row_model_name="GET /api/v1/account/target-allocation/targets/",
     )

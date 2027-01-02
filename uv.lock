@@ -581,7 +581,7 @@ wheels = [
 
 [[package]]
 name = "mainsequence"
-version = "9.0.54"
+version = "9.0.60"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -605,9 +605,9 @@ dependencies = [
     { name = "typer" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/96/ef/7ed56992b02642f55c579e6967cbdbc1f095565f6b3ec51ebc6c124dd5cd/mainsequence-9.0.54.tar.gz", hash = "sha256:47d46dc835bcc8b35834d92e54a8bb71701582a559145e35cac03a7cb4877d49", size = 466283, upload-time = "2026-12-28T10:19:10.427Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/48/9d/4b1b331b5a3f73d41d7a81407326cbe3f720c974ad666c0158185b4cb1f7/mainsequence-9.0.60.tar.gz", hash = "sha256:0c5acad3e04c953b2891d83baeb3fa41bbc478e296057d05e048c36f3ec9bc47", size = 505747, upload-time = "2027-01-01T01:31:40.938Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/45/05/a84d74c698f0e94dab306b0b0d313ed1a16a0f80fd4e420befe91d5459b5/mainsequence-9.0.54-py3-none-any.whl", hash = "sha256:f58817d3a43f6d2a85a1c06327f9b7f23238a853cade55ccbc7bb81488c78a83", size = 362255, upload-time = "2026-12-28T10:19:08.966Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/51/5ecc7e174ff3acd2ac5adf0676c8db00b7a1c173355a22c42b9c1798d58c/mainsequence-9.0.60-py3-none-any.whl", hash = "sha256:71c9199827c66357bae3a43e5ae5a1bef822f794e71ab48103fe1c7ddadd91de", size = 391310, upload-time = "2027-01-01T01:31:39.482Z" },
 ]
 
 [package.optional-dependencies]
@@ -634,7 +634,7 @@ fastapi = [
 
 [[package]]
 name = "mainsequence-metatable"
-version = "0.1.97"
+version = "0.1.104"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -665,9 +665,9 @@ dependencies = [
     { name = "urllib3" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3f/41/1ff503a4f7ac15fb2d42e1e7c7ae4c0e4b7798c0cc9b1916c7be8087ca00/mainsequence_metatable-0.1.97.tar.gz", hash = "sha256:4432bb93b6df344562afc8a8834d6be5618373716bf2bfc12e799a3fb38cd566", size = 1652526, upload-time = "2026-12-28T19:15:18.712Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9c/b3/200620e3ce89e149d85debd7d2265f74d3c6ef7196c9e9b9fad7ac0b13b0/mainsequence_metatable-0.1.104.tar.gz", hash = "sha256:35a39f2b9d142c2a12c139a9dc65ac3ff13db967b5146edc7ec39adb13c1b5d7", size = 1798493, upload-time = "2027-01-02T11:57:07.908Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/cb/065013fb2a02f44042a80c8c839552c49f49e3e5ba9ff7a3677d9b2bef41/mainsequence_metatable-0.1.97-py3-none-any.whl", hash = "sha256:b4dda3f0058673e2857f43c1871d58a0f0fbd2ebe5e6430bcb53072acfcac7ff", size = 809050, upload-time = "2026-12-28T19:15:16.935Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/ab/9710ce4946ca7d57998809b916832f760c0e7934a52cf8aaf564022bfde6/mainsequence_metatable-0.1.104-py3-none-any.whl", hash = "sha256:06fd95e5345a5696ebbb6fce8bd646f4edd3dab9674101d61af9687440940f58", size = 863856, upload-time = "2027-01-02T11:57:05.958Z" },
 ]
 
 [[package]]
@@ -828,14 +828,14 @@ wheels = [
 
 [[package]]
 name = "ms-markets"
-version = "6.6.3"
+version = "6.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
     { name = "cachetools" },
     { name = "certifi" },
-    { name = "fastapi" },
     { name = "mainsequence" },
+    { name = "mainsequence-command-center" },
     { name = "mainsequence-metatable" },
     { name = "numpy" },
     { name = "pandas" },
@@ -846,9 +846,9 @@ dependencies = [
     { name = "requests" },
     { name = "sqlalchemy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/03/67/a87f75eb6b153da939c2df3fe475df3717f34e89fca125c887803f189a1f/ms_markets-6.6.3.tar.gz", hash = "sha256:fc695cbb4eef0874c70444b240cadc3e818c488650a5c17e3f15051d8ca956aa", size = 3177225, upload-time = "2026-12-28T18:43:18.383Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/35/94/5f8347b9990aa3b2a0180cf0027951030399992186416f99a3304feb7545/ms_markets-6.7.0.tar.gz", hash = "sha256:1ab87182f4efc8dc485a2fb92be77e3403dd1aba0e14568c38e25cbb1ccf29cf", size = 3125689, upload-time = "2027-01-02T11:59:06.425Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0d/8b/c04a97b5b3c931621f9a2f23a7e4d0c5cd38c0c39fd0ffed4fab5dbdaa6f/ms_markets-6.6.3-py3-none-any.whl", hash = "sha256:e20995463dac55be7bad8340f147de1c39a0590cc5acca1799afd97c6bb077f1", size = 1062975, upload-time = "2026-12-28T18:43:16.441Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/13/596997afe99a7ac59ce5bf5b95b7ce1aff585b3902e7e89aeb97942fda20/ms_markets-6.7.0-py3-none-any.whl", hash = "sha256:34570591fe2be749a84d3898149e7301d0d02abac74d248feef5ae58376ea0ae", size = 1006964, upload-time = "2027-01-02T11:59:04.483Z" },
 ]
 
 [package.optional-dependencies]
@@ -864,7 +864,7 @@ pricing = [
 
 [[package]]
 name = "ms-markets-backend"
-version = "1.1.4"
+version = "1.2.0"
 source = { virtual = "." }
 dependencies = [
     { name = "fastapi" },
@@ -893,10 +893,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.136.3" },
-    { name = "mainsequence", specifier = ">=9.0.54,<10" },
+    { name = "mainsequence", specifier = ">=9.0.58,<10" },
     { name = "mainsequence-command-center", extras = ["fastapi"], specifier = ">=0.1.0,<0.2" },
-    { name = "mainsequence-metatable", specifier = ">=0.1.97,<0.2" },
-    { name = "ms-markets", specifier = ">=6.6.3" },
+    { name = "mainsequence-metatable", specifier = ">=0.1.103,<0.2" },
+    { name = "ms-markets", specifier = ">=6.7.0" },
     { name = "pandas" },
     { name = "pip", specifier = ">=26.2.2" },
     { name = "pydantic" },
@@ -908,7 +908,7 @@ requires-dist = [
 dev = [
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "jsonschema", specifier = ">=4.23" },
-    { name = "ms-markets", extras = ["portfolios", "pricing"], specifier = ">=6.6.3" },
+    { name = "ms-markets", extras = ["portfolios", "pricing"], specifier = ">=6.7.0" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "pyyaml" },

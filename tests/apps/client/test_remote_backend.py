@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 from apps.v1.main import app
 from msm.api.accounts import Account
-from msm.api.assets import Asset, AssetCategory, CurrencySpot
+from msm.api.assets import Asset, AssetCategory, AssetType, CurrencySpot
 from msm.api.remote import (
     MarketsAccessError,
     is_markets_owned,
@@ -27,6 +27,7 @@ from msm.api.remote import (
     use_runtime_backend,
 )
 from msm.client import MarketsClient, tabular_frame_to_pandas
+from msm.repositories.base import MarketsRepositoryContext
 from tests.support.markets_runtime import serve_runtime
 
 
@@ -36,7 +37,7 @@ def remote(monkeypatch):
 
     calls: list[tuple[str, dict[str, Any]]] = []
     serve_runtime(
-        monkeypatch, lambda **_kwargs: SimpleNamespace(context=SimpleNamespace(timeout=None))
+        monkeypatch, lambda **_kwargs: SimpleNamespace(context=MarketsRepositoryContext())
     )
     client = MarketsClient("http://testserver", session=TestClient(app))
     use_remote_backend(client.backend)
@@ -164,35 +165,6 @@ def test_get_many_by_unique_identifier_returns_a_mapping(monkeypatch, remote) ->
 
     assert sorted(rows) == ["A", "B"]
     assert all(isinstance(row, Asset) for row in rows.values())
-
-
-def test_composite_upsert_runs_remotely(monkeypatch, remote) -> None:
-    base, quote = uuid.uuid4(), uuid.uuid4()
-    pair_uid = uuid.uuid4()
-
-    def upsert_model(context, *, model, values, conflict_columns):
-        name = model.__name__
-        remote.calls.append((name, values))
-        if name == "AssetTable":
-            return {"rows": [{"uid": str(pair_uid), **values}]}
-        if name == "CurrencySpotAssetDetailsTable":
-            return {"rows": [{"uid": str(uuid.uuid4()), **{k: str(v) for k, v in values.items()}}]}
-        return {"rows": [values]}
-
-    monkeypatch.setattr("msm.api.assets.upsert_model", upsert_model)
-
-    spot = CurrencySpot.upsert(
-        unique_identifier="EUR/USD", base_currency_uid=base, quote_currency_uid=quote
-    )
-
-    assert isinstance(spot, CurrencySpot)
-    assert spot.uid == pair_uid
-    assert (spot.base_currency_uid, spot.quote_currency_uid) == (base, quote)
-    assert [name for name, _ in remote.calls] == [
-        "AssetTypeTable",
-        "AssetTable",
-        "CurrencySpotAssetDetailsTable",
-    ]
 
 
 def test_extra_operations_decode_their_return_type(monkeypatch, remote) -> None:
@@ -473,8 +445,8 @@ def test_rows_describe_their_remote_operations(remote) -> None:
 
 
 def test_provider_row_classes_keep_the_runtime_backend(remote) -> None:
-    provider_table = SimpleNamespace(__table__=SimpleNamespace(info={"namespace": "my-provider"}))
-    markets_table = SimpleNamespace(__table__=SimpleNamespace(info={"namespace": "mainsequence.markets"}))
+    provider_table = SimpleNamespace(__table__=SimpleNamespace(info={"namespace": "my_provider"}))
+    markets_table = SimpleNamespace(__table__=SimpleNamespace(info={"namespace": "mainsequence_markets"}))
 
     assert is_markets_owned(type("ProviderRow", (), {"__table__": provider_table})) is False
     assert is_markets_owned(type("CoreRow", (), {"__table__": markets_table})) is True
@@ -545,7 +517,7 @@ def test_bulk_count_and_ordering_run_remotely(monkeypatch, remote) -> None:
                 "rows": [{"uid": str(uuid.uuid4()), **value} for value in values]
             },
         )
-        rows = Asset.upsert_many([{"unique_identifier": "A", "asset_type": "Equity"}])
+        rows = AssetType.upsert_many([{"asset_type": "equity", "display_name": "Equity"}])
     with monkeypatch.context() as patch:
         patch.setattr(
             "msm.repositories.crud.count_model",
@@ -909,12 +881,16 @@ def test_composite_batches_and_holdings_snapshots_run_remotely(monkeypatch, remo
     base, quote, pair = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
     monkeypatch.setattr(
         assets_api,
-        "search_model",
-        lambda context, *, model, **kwargs: {
+        "_search_asset_details",
+        lambda context, **kwargs: {
             "rows": [
-                {"uid": str(pair), "unique_identifier": "EUR/USD", "asset_type": "currency_spot"}
-                if model.__name__ == "AssetTable"
-                else {"asset_uid": str(pair), "base_currency_uid": str(base), "quote_currency_uid": str(quote)}
+                {
+                    "asset_uid": str(pair),
+                    "unique_identifier": "EUR/USD",
+                    "asset_type": "currency_spot",
+                    "base_currency_uid": str(base),
+                    "quote_currency_uid": str(quote),
+                }
             ]
         },
     )

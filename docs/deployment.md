@@ -43,43 +43,27 @@ workflow's migration succeeded, the active revision matches the desired
 revision, and `GET /health` reports both expected versions before verifying
 dependent applications.
 
-### Legacy 0017 compatibility
+### Adopting ms-markets 6.7.0
 
-Release 2.2.7 bridges populated PostgreSQL databases at `0017` to `0020` in
-place. `0018` and `0019` remain unchanged, and development at either revision
-also reaches `0020`. Never reset, downgrade, or stamp a production database to
-recover from the retired-history error. See
-[the migration guide](https://mainsequence-markets.github.io/MainSequenceMarkets/knowledge/msm/migrations/) and
-[ADR 0046](https://mainsequence-markets.github.io/MainSequenceMarkets/ADR/0046-legacy-0017-schema-bridge/).
+6.7.0 creates the Markets tables again, in the schema `mainsequence_markets`, from one
+first revision. It does not upgrade a database that holds tables of 6.6 or earlier. In each
+Environment, development first:
 
-In the ms-markets repository, run the original-history regression against an empty
-disposable PostgreSQL database on localhost:
+1. Drop the tables of the projects that depend on ms-markets, then the Markets tables. This
+   deletes their rows for good, so a person confirms the list of tables and row counts.
+2. Push this repository. The `migrate-markets` Job creates the schema and its tables, and the
+   API deploys.
+3. Release the projects that depend on ms-markets, and load the data again.
 
-```bash
-MS_MARKETS_LEGACY_TEST_POSTGRES_URL=postgresql+psycopg2://localhost/markets_migration_test \
-  uv run --frozen --all-extras pytest -q tests/msm_migrations/test_legacy_schema_migration.py
-```
+While old tables are left, the Job stops before it changes anything, and the previous API
+keeps serving. Applications upgrade with the API: an older client cannot read the answer of
+`Asset.upsert_many`.
+[Upgrading To 6.7](https://mainsequence-markets.github.io/MainSequenceMarkets/upgrading-to-6-7/)
+has the details.
 
-Confirm the development migration succeeds and its API remains healthy before
-merging into `main`. After the Production workflow, verify the Job's preserved
-row counts/checksums and successful catalog finalization, the active API revision,
-and delegated requests from both static sites to their own environment APIs.
-A failed guard blocks rollout; investigate the drift or overlong values instead
-of bypassing the check. The bridge's new revisions are forward-only.
+### API startup
 
-
-Legacy TimescaleDB finalization also requires the shared **MetaTables API
-0.1.34** ownership-before-conversion repair. On TimescaleDB 2.10.2, converting
-a populated ordinary table and then reassigning it fails when the API login
-lacks `CREATE` on `_timescaledb_internal`. The API now transfers the ordinary
-table first, then converts it with `migrate_data`, in one transaction. This
-requires no new grant or application revision. If `0020` committed but
-finalization failed, deploy the repaired shared API and rerun the hosted Job at
-head; keep all existing application data and applied revisions. An already
-current development hypertable keeps its owner and rows. This is a server
-requirement; the Markets migration client requirement is separate (currently 0.1.74).
-
-FastAPI startup also uses `api_endpoint_scope(discovery_timeout=300)` for its
+FastAPI startup uses `api_endpoint_scope(discovery_timeout=300)` for its
 canonical and pricing runtime attachments. Discovery during shared-API wake or
 rollout previously exhausted the ordinary 30-second budget. Attachment errors
 still fail startup; the scope ends before normal request serving.
@@ -149,12 +133,8 @@ mainsequence code-repository jobs runs logs <JOB_RUN_UID> --max-wait-seconds 900
 - The Job exits with 1 when a calendar fails. The calendars before it are written and
   the ones after it are still tried.
 
-Run it once after the release that carries revision 0027. That revision converts each
-stored calendar from its own rows, so a calendar still ends where its rows ended and
-keeps the hours it had stored. The Job takes it to the library's range, 1990-01-01 to
-2200-12-31 for most calendars, and to the library's hours. Read the dry run before
-writing: a calendar whose stored hours differ from the library's changes its sessions,
-and with them the rebalance times of the portfolios on it.
+Read the dry run before writing: a calendar whose stored hours differ from the library's
+changes its sessions, and with them the rebalance times of the portfolios on it.
 
 ### MetaTables access in each Environment
 
@@ -162,7 +142,7 @@ The `migrate-markets` Job, the `markets-api` release and the `resync-calendars` 
 as their own workload Users. The workflow gives them the `reader` policy on the
 MetaTables branch (`access.branches`), so they can find the Environment's MetaTables
 API. Their access to the ms-markets tables is a MetaTables role on the
-`mainsequence.markets` namespace (MetaTables ADR 0024). A role on the namespace covers
+`mainsequence_markets` namespace (MetaTables ADR 0024). A role on the namespace covers
 every table in it, including tables registered later.
 
 The role comes from this repository's branch, not from each workload User (MetaTables
@@ -170,7 +150,7 @@ ADR 0029). The ms-markets migration provider declares it (`BRANCH_ACCESS` in
 `msm_migrations`, from ms-markets 6.6.0):
 
 ```python
-BRANCH_ACCESS = {markets_namespace(): "editor"}
+BRANCH_ACCESS = {MARKETS_NAMESPACE: "editor"}
 ```
 
 After each finalization the `migrate-markets` Job writes that binding for its own
@@ -179,7 +159,7 @@ also a Job or release the platform recreated or renamed, and nobody grants anyth
 An Environment is bound to one git branch, so the binding never reaches another
 Environment's workloads.
 
-| Principal | Role on `mainsequence.markets` | How |
+| Principal | Role on `mainsequence_markets` | How |
 | --- | --- | --- |
 | this repository's branch: `migrate-markets`, `markets-api`, `resync-calendars` | `editor` | declared by the migration |
 | a person, or a Team of people only | `owner` | granted by a person; a workload is never an owner |
@@ -192,18 +172,19 @@ The Job can declare only a role it holds itself, so it needs `editor` before its
 declaration:
 
 - **In a new Environment** nobody acts. The first `migrate-markets` run registers the
-  tables, which creates `mainsequence.markets` and grants the Job `editor`; the same run
+  tables, which creates `mainsequence_markets` and grants the Job `editor`; the same run
   then declares the branch. The people who manage the Job manage the namespace's
   access: they grant `owner` to themselves or to a Team they belong to, so the
   namespace keeps an owner.
 - **Where the namespace already exists** and the branch has no binding yet, an owner or
   an Organization admin grants the branch `editor` once, by its UID, in that
   Environment's MetaTables Admin or with
-  `grant_role(branch_uid, "editor", principal_kind="branch")`. `mainsequence.markets`
-  exists in the development and Production Environments, so this repository's branch
-  needs this one grant in both before its first rollout; both have it (2026-12-20). Do
-  not grant the Job's workload User instead: that binding is lost when the platform
-  recreates the Job.
+  `grant_role(branch_uid, "editor", principal_kind="branch")`. Do not grant the Job's
+  workload User instead: that binding is lost when the platform recreates the Job.
+
+The namespace is new in 6.7.0, so its first run in each Environment is the first case, also
+where the earlier `mainsequence.markets` had its roles. Those do not carry over: a person or
+Team that owned it needs `owner` on `mainsequence_markets`.
 
 Without `editor`, the Job's registration fails with `403` `namespace_access_required`
 (`table_not_editable` for an existing table), naming its workload User as

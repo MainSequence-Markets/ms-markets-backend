@@ -329,9 +329,9 @@ def _get_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Calendar",
-            "CalendarSessionRule",
-            "CalendarException",
+            "calendar",
+            "calendar_session_rule",
+            "calendar_exception",
         ],
         row_model_name="Calendar apps/v1",
     )

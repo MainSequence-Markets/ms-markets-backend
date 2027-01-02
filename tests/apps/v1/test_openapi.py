@@ -79,11 +79,11 @@ def test_openapi_explains_the_asset_identity_boundary() -> None:
     schemas = payload["components"]["schemas"]
 
     asset_schema = schemas["Asset"]
-    assert "canonical asset identity table" in asset_schema["description"].lower()
-    assert "stable asset business identifier" in asset_schema["properties"][
+    assert "permanent identity" in asset_schema["description"].lower()
+    assert "Business key of the asset" in asset_schema["properties"][
         "unique_identifier"
     ]["description"]
-    assert "classify rows" in asset_schema["properties"]["asset_type"]["description"]
+    assert "Type of the asset" in asset_schema["properties"]["asset_type"]["description"]
 
     detail_schema = schemas["AssetDetailResponse"]
     assert "composed asset detail" in detail_schema["description"].lower()

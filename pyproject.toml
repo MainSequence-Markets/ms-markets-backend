@@ -1,6 +1,6 @@
 [project]
 name = "ms-markets-backend"
-version = "1.1.4"
+version = "1.2.0"
 description = "The Markets API: the Main Sequence project that serves the ms-markets FastAPI app and migrates the Markets tables."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -12,9 +12,9 @@ authors = [
 dependencies = [
   "mainsequence-command-center[fastapi]>=0.1.0,<0.2",
   "fastapi>=0.136.3",
-  "mainsequence>=9.0.54,<10",
-  "mainsequence-metatable>=0.1.97,<0.2",
-  "ms-markets>=6.6.3",
+  "mainsequence>=9.0.58,<10",
+  "mainsequence-metatable>=0.1.103,<0.2",
+  "ms-markets>=6.7.0",
   "pandas",
   # The image installs requirements.txt; this keeps its pip patched now that
   # ms-markets no longer depends on pip.
@@ -30,7 +30,7 @@ dependencies = [
 dev = [
   "httpx>=0.28.1",
   "jsonschema>=4.23",
-  "ms-markets[portfolios,pricing]>=6.6.3",
+  "ms-markets[portfolios,pricing]>=6.7.0",
   "pytest>=8",
   "pytest-xdist>=3.6",
   "pyyaml",

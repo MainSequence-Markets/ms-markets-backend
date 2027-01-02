@@ -25,7 +25,7 @@ resources:
     # The API and the migration Job run as their own workload Users. To use
     # MetaTables they must see the Environment's MetaTables deployment and its
     # branch (`reader`); the platform grants this on every push. Their role on
-    # the `mainsequence.markets` namespace is the one the migration declares for
+    # the `mainsequence_markets` namespace is the one the migration declares for
     # this branch (docs/deployment.md, "MetaTables access in each Environment").
     access:
       branches:
@@ -52,7 +52,7 @@ resources:
   # ADR 0055: writes stored calendars again from the library version in this
   # image. A person runs it; it is in no execution step, has no schedule, and
   # the Markets API never does this by itself. Its workload User has the
-  # branch's role on `mainsequence.markets` (docs/deployment.md).
+  # branch's role on `mainsequence_markets` (docs/deployment.md).
   - key: resync-calendars
     kind: job
     spec:

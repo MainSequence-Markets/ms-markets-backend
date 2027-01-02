@@ -21,7 +21,7 @@ from msm.services.calendars import (
     resync_adapter_calendars,
     sync_pandas_market_calendar,
 )
-from tests.support.sqlite_markets import serve_row_operations
+from tests.support.sqlite_markets import reflected_table, serve_row_operations
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 JOB_PATH = PROJECT_ROOT / "jobs" / "resync_calendars.py"
@@ -121,7 +121,7 @@ def wired_job(monkeypatch):
 
 def _rows(markets, table: str) -> list[dict]:
     with markets.engine.connect() as connection:
-        reflected = sa.Table(table, sa.MetaData(), autoload_with=connection)
+        reflected = reflected_table(connection, table)
         return [dict(row) for row in connection.execute(sa.select(reflected)).mappings()]
 
 
@@ -154,7 +154,7 @@ def test_the_job_writes_the_named_calendars_and_prints_what_changed(wired_job, c
     ]
     assert wired_job.state == {
         "scopes": [300],
-        "models": ["Calendar", "CalendarSessionRule", "CalendarException"],
+        "models": ["calendar", "calendar_session_rule", "calendar_exception"],
     }
 
 
@@ -188,7 +188,7 @@ def test_without_names_the_job_takes_every_adapter_calendar_and_no_other(job, ca
     assert "CRYPTO (pandas_market_calendars 24/7): unchanged" in output
     assert "DESK" not in output
     assert _writes(job.markets) > before
-    nyse = next(row for row in _rows(job.markets, "ms_markets__calendar") if row["unique_identifier"] == "NYSE")
+    nyse = next(row for row in _rows(job.markets, "calendar") if row["unique_identifier"] == "NYSE")
     assert str(nyse["valid_from"]) == "1990-01-01"
 
 

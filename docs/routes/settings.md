@@ -22,8 +22,8 @@ or other secrets.
     "version": "4.3.14"
   },
   "runtime": {
-    "namespace": "mainsequence.markets",
-    "default_namespace": "mainsequence.markets",
+    "namespace": "mainsequence_markets",
+    "default_namespace": "mainsequence_markets",
     "management_mode": "platform_managed",
     "schema_mutation_allowed": false,
     "requires_migrations": true
@@ -37,7 +37,7 @@ or other secrets.
     {
       "key": "namespace",
       "label": "Markets namespace",
-      "value": "mainsequence.markets",
+      "value": "mainsequence_markets",
       "source": "msm.settings",
       "description": "Runtime MetaTables and time-index table updaters resolve against this namespace."
     },
@@ -59,5 +59,5 @@ or other secrets.
 }
 ```
 
-`runtime.namespace` is always `mainsequence.markets`: Markets' own namespace cannot be
+`runtime.namespace` is always `mainsequence_markets`: Markets' own namespace cannot be
 overridden.

@@ -181,7 +181,7 @@ def test_refusals_map_to_conflict_or_bad_request_and_record_nothing(
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"positions": []},
+        {"positions": None},
         {"positions": [{"asset_identifier": "venue::AAPL", "quantity": "0"}]},
         {"positions": [{"asset_identifier": "venue::AAPL", "quantity": "1", "direction": 2}]},
         {"positions": [{"asset_identifier": "venue::AAPL", "quantity": "1", "target_trade_time": WHEN.isoformat()}]},
@@ -194,6 +194,13 @@ def test_invalid_payloads_are_refused_before_the_service(registration, overrides
 
     assert response.status_code == 422
     assert registration.seen == []
+
+
+def test_an_account_that_holds_nothing_is_registered(registration) -> None:
+    response = TestClient(app).post(ROUTE, json=_payload(positions=[]))
+
+    assert response.status_code == 200
+    assert len(registration.seen) == 1
 
 
 def test_registration_is_a_command_center_mutation() -> None:

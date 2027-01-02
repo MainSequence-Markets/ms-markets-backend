@@ -218,13 +218,13 @@ def _get_runtime():
 
     return resolve_apps_v1_portfolio_runtime(
         models=[
-            "Calendar",
-            "IndexType",
-            "Index",
-            "SignalMetadata",
-            "Portfolio",
-            "PortfolioGroup",
-            "PortfolioGroupMembership",
+            "calendar",
+            "index_type",
+            "index",
+            "signal_metadata",
+            "portfolio",
+            "portfolio_group",
+            "portfolio_group_membership",
         ],
         row_model_name="PortfolioGroup apps/v1",
     )

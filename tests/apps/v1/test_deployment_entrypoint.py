@@ -71,7 +71,7 @@ def test_main_fastapi_workflow_grants_metatables_access_to_its_workloads() -> No
     workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
 
     # `reader` on the MetaTables branch lets each workload find the Environment's MetaTables
-    # API; its roles on the `mainsequence.markets` namespace are MetaTables grants.
+    # API; its roles on the `mainsequence_markets` namespace are MetaTables grants.
     for resource in workflow["resources"]:
         assert resource["access"] == {
             "branches": [{"repository": "MetaTables", "policy": "reader"}]

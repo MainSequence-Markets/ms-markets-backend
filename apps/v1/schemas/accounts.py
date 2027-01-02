@@ -113,7 +113,12 @@ class AccountAddHoldingsRequest(BaseModel):
 
     holdings_date: dt.datetime
     overwrite: bool = False
-    positions: list[AccountAddHoldingsPositionRequest] = Field(min_length=1)
+    positions: list[AccountAddHoldingsPositionRequest] = Field(
+        description=(
+            "The positions held at `holdings_date`. An empty list records that the account "
+            "holds nothing then."
+        )
+    )
 
 
 AccountTargetAllocationTargetSearchType = Literal["all", "asset", "portfolio"]

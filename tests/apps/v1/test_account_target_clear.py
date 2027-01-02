@@ -142,26 +142,23 @@ def _replacement(positions: list[dict[str, object]], *, overwrite: bool):
     )
 
 
-def test_clear_statement_deactivates_the_target_and_writes_no_rows(
-    offline_postgresql_runtime,
-) -> None:
-    operation = _replacement([], overwrite=True)
-    sql = operation.statement.sql
+def test_clear_deactivates_the_target_and_writes_no_rows(offline_postgresql_runtime) -> None:
+    write = _replacement([], overwrite=True)
+    model, allocation, position_set, cleared_rows, answer = write.statements
 
-    assert operation.operation == "upsert"
-    assert operation.statement.parameters["is_active"] is False
-    assert "cleared_rows AS" in sql
-    assert "DELETE FROM ms_markets__targetpositionsts" in sql
-    assert "INSERT INTO ms_markets__targetpositionsts" not in sql
-    # The top-level statement is the PositionSet upsert, so the result is its uid.
-    top_level = sql.split("RETURNING true AS")[-1]
-    assert "INSERT INTO ms_markets__positionset" in top_level
-    assert top_level.rstrip().endswith("RETURNING ms_markets__positionset.uid")
+    assert write.operation == "upsert"
+    assert "INSERT INTO mainsequence_markets.account_allocation_model" in model.sql
+    assert allocation.parameters["is_active"] is False
+    assert "is_active = excluded.is_active" in allocation.sql
+    assert "INSERT INTO mainsequence_markets.position_set" in position_set.sql
+    assert cleared_rows.sql.startswith("DELETE FROM mainsequence_markets.target_positions")
+    # The transaction answers the PositionSet that records when the target was cleared.
+    assert answer.sql.startswith("SELECT mainsequence_markets.position_set.uid")
 
 
 def test_target_activation_follows_the_snapshot_write(offline_postgresql_runtime) -> None:
     asset_uid = uuid.uuid4()
-    operation = _replacement(
+    write = _replacement(
         [
             {
                 "target_type": "asset",
@@ -175,12 +172,11 @@ def test_target_activation_follows_the_snapshot_write(offline_postgresql_runtime
         ],
         overwrite=False,
     )
-    sql = operation.statement.sql
+    _model, allocation, position_set, rows = write.statements
 
-    assert operation.statement.parameters["is_active"] is True
-    assert (
-        "is_active = CASE WHEN (%(overwrite)s OR NOT (EXISTS (SELECT existing_position_set.uid"
-        in sql
-    )
-    assert "THEN excluded.is_active ELSE ms_markets__accounttargetallocation.is_active END" in sql
-    assert "INSERT INTO ms_markets__targetpositionsts" in sql
+    assert allocation.parameters["is_active"] is True
+    # Without overwrite the guard refuses a stored snapshot, and the transaction changes
+    # nothing, the target's change included.
+    assert (position_set.label, position_set.expect_rows) == ("position_set", 1)
+    assert "DO NOTHING" in position_set.sql
+    assert "INSERT INTO mainsequence_markets.target_positions" in rows.sql

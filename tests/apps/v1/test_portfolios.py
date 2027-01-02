@@ -1188,7 +1188,7 @@ def test_public_signal_weights_frame_uses_portfolio_signal_uid(monkeypatch) -> N
 
     def fake_execute(operation, context):
         # ADR 0060: the signal's weights are read from Markets' own table.
-        assert "signalweightsts" in str(operation)
+        assert "mainsequence_markets.signal_weights" in str(operation)
         return {
             "rows": [
                 {

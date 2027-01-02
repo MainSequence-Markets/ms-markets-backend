@@ -211,7 +211,7 @@ These FastAPI v1 decisions live in the single
 
 `apps/v1` performs startup-time runtime attachment instead of waiting for the
 first request to hit a row operation. Its tables are always in the
-`mainsequence.markets` namespace. For local development use a separate database; see
+`mainsequence_markets` namespace. For local development use a separate database; see
 [Namespaces and sandboxes](https://mainsequence-markets.github.io/MainSequenceMarkets/concepts/#namespaces-and-sandboxes).
 
 Current local-dev behavior:
@@ -292,7 +292,7 @@ Both workloads declare the `reader` policy on the MetaTables branch
 
 !!! warning "MetaTables roles"
     The Job and the API run as their own workload Users. Both hold the `editor`
-    role on the `mainsequence.markets` MetaTables namespace through this
+    role on the `mainsequence_markets` MetaTables namespace through this
     repository's branch: the migration declares it after each run, and workflow
     entries can't. A namespace that existed before the declaration needs an
     owner to grant the branch `editor` once. See
@@ -349,7 +349,7 @@ write and, after a successful write, records resource, action, row uid and the
 acting identity's uid and kind on the `apps.v1.identity` logger. No registry
 table has an author or owner column yet; when one does, the same hook supplies
 its value. Writes keep running as the Markets workload, whose role
-on `mainsequence.markets` is the single place writes are allowed. Who may
+on `mainsequence_markets` is the single place writes are allowed. Who may
 trigger them is the platform's grant: an application's workload reaches the
 Markets API only when its workflow grants it the `ms-markets-backend` branch
 (see the [client guide](https://mainsequence-markets.github.io/MainSequenceMarkets/knowledge/msm/client/)), and every caller

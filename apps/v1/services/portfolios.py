@@ -123,10 +123,10 @@ def _get_lifecycle_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Portfolio",
-            "AccountTargetAllocation",
-            "PositionSet",
-            "TargetPositionsStorage",
+            "portfolio",
+            "account_target_allocation",
+            "position_set",
+            "target_positions",
         ],
         row_model_name="POST /api/v1/portfolio/{uid}/retire/",
     )
@@ -498,17 +498,17 @@ def _get_runtime():
 
     return resolve_apps_v1_portfolio_runtime(
         models=[
-            "Portfolio",
-            "Index",
-            "Asset",
-            "AssetSnapshotsStorage",
-            "PortfolioMetadata",
-            "SignalMetadata",
-            "PortfolioWeightsStorage",
-            "PortfoliosStorage",
-            "SignalWeightsStorage",
-            "TargetPositionsStorage",
-            "VirtualFund",
+            "portfolio",
+            "index",
+            "asset",
+            "asset_snapshots",
+            "portfolio_metadata",
+            "signal_metadata",
+            "portfolio_weights",
+            "portfolio_values",
+            "signal_weights",
+            "target_positions",
+            "virtual_fund",
         ],
         row_model_name="GET /api/v1/portfolio/",
     )
@@ -521,16 +521,16 @@ def _get_delete_runtime():
 
     return resolve_apps_v1_portfolio_runtime(
         models=[
-            "Portfolio",
-            "PortfolioWeightsStorage",
-            "PortfoliosStorage",
-            "PortfolioRebalanceStateStorage",
-            "PortfolioAnalyticsStorage",
-            "PortfolioEventLedgerStorage",
-            "PortfolioStateStorage",
-            "PortfolioCashFlowsStorage",
-            "TargetPositionsStorage",
-            "VirtualFund",
+            "portfolio",
+            "portfolio_weights",
+            "portfolio_values",
+            "portfolio_rebalance_state",
+            "portfolio_analytics",
+            "portfolio_event_ledger",
+            "portfolio_state",
+            "portfolio_cash_flows",
+            "target_positions",
+            "virtual_fund",
         ],
         row_model_name="DELETE /api/v1/portfolio/{uid}/",
     )

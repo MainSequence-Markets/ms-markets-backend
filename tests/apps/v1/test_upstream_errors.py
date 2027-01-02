@@ -33,19 +33,19 @@ from apps.v1.upstream_errors import (
     MAX_REASON_CHARACTERS,
     install_upstream_error_handlers,
 )
-from msm.repositories.base import UnansweredReadError
+from msm.repositories.base import MarketsRepositoryContext, UnansweredReadError
 from tests.support.unanswered_calls import UNANSWERED
 from tests.support.upstream_errors import STATEMENT_TOO_LONG, sdk_error
 from tests.support.markets_runtime import serve_runtime
 
-ROWS_ROUTE = "/api/v1/rows/asset/upsert_many/"
-ROWS_BODY = {"arguments": {"payloads": [{"unique_identifier": "A", "asset_type": "equity"}]}}
+ROWS_ROUTE = "/api/v1/rows/asset-type/upsert_many/"
+ROWS_BODY = {"arguments": {"payloads": [{"asset_type": "equity", "display_name": "Equity"}]}}
 
 
 @pytest.fixture
 def client(monkeypatch) -> TestClient:
     serve_runtime(
-        monkeypatch, lambda **_kwargs: SimpleNamespace(context=SimpleNamespace(timeout=None))
+        monkeypatch, lambda **_kwargs: SimpleNamespace(context=MarketsRepositoryContext())
     )
     return TestClient(app)
 

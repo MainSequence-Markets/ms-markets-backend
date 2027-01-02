@@ -439,16 +439,16 @@ def test_current_target_read_starts_from_the_portfolio_and_keeps_the_latest_snap
     sql = operation.statement.sql
 
     assert operation.statement.parameters["portfolio_uid"] == portfolio_uid
-    assert "FROM ms_markets__targetpositionsts JOIN ms_markets__positionset" in sql
-    assert "ms_markets__targetpositionsts.portfolio_uid = %(portfolio_uid)s::UUID" in sql
-    assert "ms_markets__targetpositionsts.time_index = ms_markets__positionset.position_set_time" in sql
-    assert "ms_markets__accounttargetallocation.is_active IS true" in sql
+    assert "FROM mainsequence_markets.target_positions JOIN mainsequence_markets.position_set" in sql
+    assert "mainsequence_markets.target_positions.portfolio_uid = %(portfolio_uid)s::UUID" in sql
+    assert "mainsequence_markets.target_positions.time_index = mainsequence_markets.position_set.position_set_time" in sql
+    assert "mainsequence_markets.account_target_allocation.is_active IS true" in sql
     # A later snapshot of the same account, among its active allocations, hides this one.
     assert "NOT (EXISTS (SELECT later_position_set.uid" in sql
-    assert "later_allocation.account_uid = ms_markets__accounttargetallocation.account_uid" in sql
+    assert "later_allocation.account_uid = mainsequence_markets.account_target_allocation.account_uid" in sql
     assert (
-        "later_position_set.position_set_time = ms_markets__positionset.position_set_time "
-        "AND later_position_set.uid > ms_markets__positionset.uid"
+        "later_position_set.position_set_time = mainsequence_markets.position_set.position_set_time "
+        "AND later_position_set.uid > mainsequence_markets.position_set.uid"
     ) in sql
     assert "ORDER BY current_portfolio_targets.account_uid" in sql
 
@@ -464,10 +464,10 @@ def test_retire_statement_checks_current_targets_in_the_same_update(
     )
     sql = operation.statement.sql
 
-    assert sql.startswith("UPDATE ms_markets__portfolio SET retired_at=")
-    assert "ms_markets__portfolio.retired_at IS NULL" in sql
-    assert "NOT (EXISTS (SELECT ms_markets__accounttargetallocation.account_uid" in sql
-    assert "ms_markets__targetpositionsts.portfolio_uid = %(uid)s::UUID" in sql
+    assert sql.startswith("UPDATE mainsequence_markets.portfolio SET retired_at=")
+    assert "mainsequence_markets.portfolio.retired_at IS NULL" in sql
+    assert "NOT (EXISTS (SELECT mainsequence_markets.account_target_allocation.account_uid" in sql
+    assert "mainsequence_markets.target_positions.portfolio_uid = %(uid)s::UUID" in sql
     assert dt.datetime.fromisoformat(
         str(operation.statement.parameters["retired_at"]).replace("Z", "+00:00")
     ) == RETIRED_AT
@@ -485,7 +485,7 @@ def test_clearing_a_retirement_can_require_the_value_it_set(offline_postgresql_r
     ).statement.sql
 
     assert "SET retired_at=" in guarded
-    assert "ms_markets__portfolio.retired_at = %(expected_retired_at)s" in guarded
+    assert "mainsequence_markets.portfolio.retired_at = %(expected_retired_at)s" in guarded
     assert "expected_retired_at" not in unconditional
 
 
@@ -517,7 +517,7 @@ def test_target_write_locks_named_portfolios_and_writes_nothing_if_one_is_retire
                 "weight_notional_exposure": 1.0,
             }
         ]
-    ).statement.sql
+    ).statements
     assets_only = operation(
         [
             {
@@ -527,13 +527,15 @@ def test_target_write_locks_named_portfolios_and_writes_nothing_if_one_is_retire
                 "weight_notional_exposure": 1.0,
             }
         ]
-    ).statement.sql
+    ).statements
 
-    assert "live_portfolios AS \n(SELECT ms_markets__portfolio.uid" in named
-    assert "ms_markets__portfolio.retired_at IS NULL FOR SHARE" in named
-    assert "FROM account_allocation_model \nWHERE (SELECT count(*)" in named
-    assert "live_portfolios" not in assets_only
-    assert "FROM account_allocation_model ON CONFLICT" in assets_only
+    # The first statement locks the portfolios; when one is retired its guard refuses the
+    # transaction and nothing is written.
+    lock = named[0]
+    assert (lock.label, lock.expect_rows) == ("live_portfolios", 1)
+    assert lock.sql.startswith("SELECT mainsequence_markets.portfolio.uid")
+    assert "mainsequence_markets.portfolio.retired_at IS NULL FOR SHARE" in lock.sql
+    assert "live_portfolios" not in [statement.label for statement in assets_only]
 
 
 def test_candidate_search_and_list_leave_retired_portfolios_out(offline_postgresql_runtime) -> None:
@@ -548,7 +550,7 @@ def test_candidate_search_and_list_leave_retired_portfolios_out(offline_postgres
         FakeContext(), target_type="portfolio", include_retired=True
     ).statement.sql
 
-    assert "ms_markets__portfolio.retired_at IS NULL" in hidden
+    assert "mainsequence_markets.portfolio.retired_at IS NULL" in hidden
     assert "retired_at" not in shown
 
 
@@ -623,7 +625,7 @@ def test_portfolio_list_leaves_retired_portfolios_out_unless_asked(
     public_api.list_portfolio_rows_response(FakeContext(), include_retired=True)
 
     hidden, hidden_count, shown, shown_count = statements
-    assert "ms_markets__portfolio.retired_at IS NULL" in hidden
-    assert "ms_markets__portfolio.retired_at IS NULL" in hidden_count
+    assert "mainsequence_markets.portfolio.retired_at IS NULL" in hidden
+    assert "mainsequence_markets.portfolio.retired_at IS NULL" in hidden_count
     assert "retired_at IS NULL" not in shown
     assert "retired_at IS NULL" not in shown_count

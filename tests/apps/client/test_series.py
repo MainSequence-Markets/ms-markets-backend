@@ -80,7 +80,7 @@ def backend(request, markets, monkeypatch):
 def _signal(engine, signal_uid: str = "signal-1", *, managed_by: str | None = None) -> str:
     _insert(
         engine,
-        "ms_markets__signalmetadata",
+        "signal_metadata",
         uid=uuid.uuid4().hex,
         signal_uid=signal_uid,
         managed_by=managed_by,
@@ -89,11 +89,11 @@ def _signal(engine, signal_uid: str = "signal-1", *, managed_by: str | None = No
 
 
 def _portfolio(engine, *, managed_by: str | None = None, retired_at=None) -> str:
-    calendar = _insert(engine, "ms_markets__calendar")
+    calendar = _insert(engine, "calendar")
     identifier = f"portfolio-{uuid.uuid4().hex[:8]}"
     _insert(
         engine,
-        "ms_markets__portfolio",
+        "portfolio",
         uid=uuid.uuid4().hex,
         unique_identifier=identifier,
         calendar_uid=calendar["uid"],
@@ -327,7 +327,7 @@ def api(markets, monkeypatch, caller_assertions):
 def test_a_created_portfolio_is_managed_by_the_callers_branch(markets, api) -> None:
     from msm.api.portfolios import Portfolio
 
-    calendar = _insert(markets.engine, "ms_markets__calendar")
+    calendar = _insert(markets.engine, "calendar")
     api(CALLER_UID)
     portfolio = Portfolio.create(
         unique_identifier="managed", calendar_uid=uuid.UUID(calendar["uid"])
@@ -335,7 +335,7 @@ def test_a_created_portfolio_is_managed_by_the_callers_branch(markets, api) -> N
     Portfolio.upsert(unique_identifier="managed", calendar_uid=uuid.UUID(calendar["uid"]))
 
     assert portfolio.managed_by == f"branch:{BRANCH}"
-    (row,) = _rows(markets.engine, "SELECT managed_by FROM ms_markets__portfolio")
+    (row,) = _rows(markets.engine, "SELECT managed_by FROM mainsequence_markets__portfolio")
     assert row["managed_by"] == f"branch:{BRANCH}"
 
     api(OTHER_UID)
@@ -357,7 +357,7 @@ def test_a_row_without_a_manager_accepts_no_publish_until_an_admin_assigns_one(
     from msm_portfolios.api import SignalMetadata
 
     signal = _signal(markets.engine)
-    (row,) = _rows(markets.engine, "SELECT uid FROM ms_markets__signalmetadata")
+    (row,) = _rows(markets.engine, "SELECT uid FROM mainsequence_markets__signal_metadata")
     uid = uuid.UUID(row["uid"])
 
     api(CALLER_UID)
@@ -431,7 +431,7 @@ def test_a_local_caller_manages_as_itself(markets, monkeypatch) -> None:
         headers=lambda _force: {"Authorization": "Bearer developer-token"},
         session=TestClient(create_app()),
     )
-    calendar = _insert(markets.engine, "ms_markets__calendar")
+    calendar = _insert(markets.engine, "calendar")
 
     use_remote_backend(local_api.backend)
     try:

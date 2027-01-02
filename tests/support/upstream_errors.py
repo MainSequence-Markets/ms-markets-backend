@@ -14,7 +14,7 @@ import requests
 from mainsequence.client.exceptions import ApiError, raise_for_response
 
 UPSTREAM_URL = "https://metatables.example.test/api/v1/meta-table/execute-operation/"
-SENT_SQL = "INSERT INTO ms_markets__asset VALUES (%(secret_value)s)"
+SENT_SQL = "INSERT INTO mainsequence_markets.asset VALUES (%(secret_value)s)"
 
 
 def sdk_error(status_code: int, body: Any, *, headers: dict[str, str] | None = None) -> ApiError:

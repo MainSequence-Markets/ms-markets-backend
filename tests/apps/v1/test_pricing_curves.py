@@ -557,13 +557,13 @@ def test_pricing_curve_delete_routes_refuse_a_provider_owned_discount_curve_stor
     assert [(item["key"], item["model"], item["count"]) for item in blockers] == [
         (
             f"provider_discount_curve_observations:{PROVIDER_TABLE_UID}",
-            "example-provider.DiscountCurvesTS.main",
+            "example_provider__discount_curves__main",
             1,
         )
     ]
     assert response.status_code == 409
     detail = response.json()["detail"]
-    assert f"example-provider.DiscountCurvesTS.main ({PROVIDER_TABLE_UID})" in detail
+    assert f"example_provider__discount_curves__main ({PROVIDER_TABLE_UID})" in detail
     assert "delete them through the application that owns the table" in detail
     assert storages.provider.writes() == []
     assert storages.core.writes() == []
@@ -729,7 +729,7 @@ def test_get_pricing_discount_curve_returns_404_for_missing_observation(monkeypa
             "No discount-curve data has been published for curve 'PROVIDER_TIIE_28' "
             "in pricing market-data set 'default'. The curve registry row and "
             "discount_curves binding exist, but bound TimeIndexTableUpdater data-node-uid has "
-            "no latest ms_markets__discountcurvests observation for this curve_identifier."
+            "no latest mainsequence_markets.discount_curves observation for this curve_identifier."
         )
 
     monkeypatch.setattr(

@@ -35,7 +35,7 @@ then bump the pin here (`docs/deployment.md`, "Adopting an ms-markets release").
 
 For local `apps/v1` development:
 
-- Markets' tables are always in `mainsequence.markets`; never add a way to rename or
+- Markets' tables are always in `mainsequence_markets`; never add a way to rename or
   move them per process
 - a sandbox is a separate database, such as MetaTables' local SQLite runtime
 - `apps/v1` code selects no database; the launcher or shell that starts the process does

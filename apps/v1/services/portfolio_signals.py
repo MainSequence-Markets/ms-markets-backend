@@ -109,9 +109,9 @@ def _get_runtime():
 
     return resolve_apps_v1_portfolio_runtime(
         models=[
-            "Asset",
-            "SignalMetadata",
-            "SignalWeightsStorage",
+            "asset",
+            "signal_metadata",
+            "signal_weights",
         ],
         row_model_name="GET /api/v1/portfolio-signal/",
     )

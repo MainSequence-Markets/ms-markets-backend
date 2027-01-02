@@ -600,12 +600,12 @@ def _get_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "IndexType",
-            "Index",
-            "IndexFormulaDefinition",
-            "IndexFormulaInput",
-            "IndexDatasetAvailability",
-            "Asset",
+            "index_type",
+            "index",
+            "index_formula_definition",
+            "index_formula_input",
+            "index_dataset_availability",
+            "asset",
         ],
         row_model_name="Index apps/v1",
     )

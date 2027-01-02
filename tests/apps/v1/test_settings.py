@@ -21,8 +21,8 @@ def test_get_api_settings() -> None:
     assert payload["app"]["version"] == _declared_version()
     assert payload["app"]["ms_markets_version"] == version("ms-markets")
     assert payload["runtime"] == {
-        "namespace": "mainsequence.markets",
-        "default_namespace": "mainsequence.markets",
+        "namespace": "mainsequence_markets",
+        "default_namespace": "mainsequence_markets",
         "management_mode": "platform_managed",
         "schema_mutation_allowed": False,
         "requires_migrations": True,
@@ -36,7 +36,7 @@ def test_get_api_settings() -> None:
     assert payload["assumptions"][0] == {
         "key": "namespace",
         "label": "Markets namespace",
-        "value": "mainsequence.markets",
+        "value": "mainsequence_markets",
         "source": "msm.settings",
         "description": (
             "Runtime MetaTables and time-index table updaters resolve against this namespace."

@@ -23,16 +23,16 @@ def test_ensure_apps_v1_runtime_calls_start_engine_for_v1_model_set(monkeypatch)
 
 
 def test_ensure_apps_v1_runtime_includes_target_position_models() -> None:
-    assert "FutureAssetDetails" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "Portfolio" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "PortfolioMetadata" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "PortfolioWeightsStorage" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "TargetPositionsStorage" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "AccountTargetAllocation" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "PositionSet" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "VirtualFund" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "VirtualFundHoldingsSet" in runtime_bootstrap.V1_RUNTIME_MODELS
-    assert "VirtualFundHoldingsStorage" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "future_asset_details" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "portfolio" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "portfolio_metadata" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "portfolio_weights" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "target_positions" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "account_target_allocation" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "position_set" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "virtual_fund" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "virtual_fund_holdings_set" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "virtual_fund_holdings" in runtime_bootstrap.V1_RUNTIME_MODELS
 
 
 def test_ensure_apps_v1_runtime_attaches_the_calendar_definition_tables() -> None:
@@ -43,8 +43,8 @@ def test_ensure_apps_v1_runtime_attaches_the_calendar_definition_tables() -> Non
     from msm_portfolios.bootstrap import resolve_portfolio_models
 
     assert {
-        name for name in runtime_bootstrap.V1_RUNTIME_MODELS if name.startswith("Calendar")
-    } == {"Calendar", "CalendarSessionRule", "CalendarException"}
+        name for name in runtime_bootstrap.V1_RUNTIME_MODELS if name.startswith("calendar")
+    } == {"calendar", "calendar_session_rule", "calendar_exception"}
 
     attached = set(
         resolve_markets_meta_table_models(
@@ -70,7 +70,7 @@ def test_ensure_apps_v1_pricing_runtime_covers_current_pricing_detail_dependenci
     assert set(AssetCurrentPricingDetails.__required_tables__).issubset(runtime_models)
     assert set(CurveBuildingDetails.__required_tables__).issubset(runtime_models)
     assert set(PricingMarketDataSetCurveBinding.__required_tables__).issubset(runtime_models)
-    assert "IndexFixingsStorage" in runtime_bootstrap.V1_PRICING_RUNTIME_MODELS
+    assert "index_fixings" in runtime_bootstrap.V1_PRICING_RUNTIME_MODELS
 
 
 def test_ensure_apps_v1_runtime_propagates_start_engine_failures(monkeypatch) -> None:
@@ -192,4 +192,4 @@ def test_every_remote_row_resource_is_served_by_the_api_runtime() -> None:
 
 
 def test_ensure_apps_v1_runtime_includes_execution_ledger_models() -> None:
-    assert "OrderManager" in runtime_bootstrap.V1_RUNTIME_MODELS
+    assert "order_manager" in runtime_bootstrap.V1_RUNTIME_MODELS

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from metatables import TransferOutcomeUnknown
 
 from apps.v1.main import app
-from msm.api.assets import Asset
+from msm.api.assets import AssetType
 from msm.api.remote import (
     MarketsApiError,
     MarketsInvalidStatementError,
@@ -22,17 +22,18 @@ from msm.api.remote import (
     use_runtime_backend,
 )
 from msm.client import MarketsClient
+from msm.repositories.base import MarketsRepositoryContext
 from tests.support.unanswered_calls import UNANSWERED
 from tests.support.upstream_errors import STATEMENT_TOO_LONG, sdk_error
 from tests.support.markets_runtime import serve_runtime
 
-ROWS = [{"unique_identifier": "A", "asset_type": "equity"}]
+ROWS = [{"asset_type": "equity", "display_name": "Equity"}]
 
 
 @pytest.fixture
 def remote(monkeypatch):
     serve_runtime(
-        monkeypatch, lambda **_kwargs: SimpleNamespace(context=SimpleNamespace(timeout=None))
+        monkeypatch, lambda **_kwargs: SimpleNamespace(context=MarketsRepositoryContext())
     )
     client = MarketsClient("http://testserver", session=TestClient(app))
     use_remote_backend(client.backend)
@@ -53,7 +54,7 @@ def test_a_refusal_raises_the_upstream_error_with_its_reason(monkeypatch, remote
     _fail_bulk_upsert(monkeypatch, STATEMENT_TOO_LONG)
 
     with pytest.raises(MarketsUpstreamError) as raised:
-        Asset.upsert_many(ROWS)
+        AssetType.upsert_many(ROWS)
 
     assert str(raised.value) == (
         "The upstream API answered 422: "
@@ -70,7 +71,7 @@ def test_an_upstream_failure_is_retryable(monkeypatch, remote) -> None:
     _fail_bulk_upsert(monkeypatch, sdk_error(503, {"detail": "DataSource is unavailable."}))
 
     with pytest.raises(MarketsUpstreamError, match="DataSource is unavailable") as raised:
-        Asset.upsert_many(ROWS)
+        AssetType.upsert_many(ROWS)
 
     assert raised.value.status_code == 503
     assert raised.value.retryable
@@ -104,7 +105,7 @@ def test_an_invalid_statement_raises_the_markets_apis_own_error(monkeypatch, rem
     with pytest.raises(
         MarketsInvalidStatementError, match='syntax error at or near "WHERE"'
     ) as raised:
-        Asset.upsert_many(ROWS)
+        AssetType.upsert_many(ROWS)
 
     assert raised.value.status_code == 500
     assert not raised.value.retryable
@@ -127,7 +128,7 @@ def test_a_write_without_an_answer_raises_the_unknown_outcome_again(monkeypatch,
     _fail_bulk_upsert(monkeypatch, TransferOutcomeUnknown(UNANSWERED))
 
     with pytest.raises(TransferOutcomeUnknown, match="Confirm its outcome") as raised:
-        Asset.upsert_many(ROWS)
+        AssetType.upsert_many(ROWS)
 
     assert UNANSWERED in str(raised.value)
     assert not isinstance(raised.value, MarketsApiError)

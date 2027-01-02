@@ -1661,25 +1661,20 @@ def test_account_repository_builds_atomic_holdings_replacement_operation(
         ],
     )
 
-    sql = operation.statement.sql
+    upserted_set, deleted_rows, inserted_rows = operation.statements
     assert operation.operation == "upsert"
-    assert "WITH holdings_set AS" in sql
-    assert "ON CONFLICT (account_uid, time_index)" in sql
-    assert "WHERE %(overwrite)s" in sql
-    assert "DELETE FROM" in sql
-    assert "deleted_gate AS" in sql
-    assert "INSERT INTO" in sql
-    assert "WITH inserted AS" not in sql
-    assert "FROM inserted" not in sql
-    assert "JOIN holdings_set ON true" in sql
-    assert "JOIN deleted_gate ON true" in sql
+    # The upsert locks the set, so a second overwrite waits; its delete is a later
+    # statement and sees the rows the first one wrote.
+    assert (upserted_set.label, upserted_set.expect_rows) == ("holdings_set", 1)
+    assert "ON CONFLICT (account_uid, time_index) DO UPDATE" in upserted_set.sql
+    assert upserted_set.parameters["uid"] == holdings_set_uid
+    assert upserted_set.parameters["account_uid"] == account_uid
+    assert upserted_set.parameters["is_flat"] is False
+    assert deleted_rows.sql.startswith("DELETE FROM mainsequence_markets.account_holdings")
     # The positions are one JSONB parameter, read as a typed recordset (#112).
-    assert "jsonb_to_recordset(CAST(%(input_rows_rows)s::JSONB AS JSONB))" in sql
-    assert "quantity FLOAT, direction SMALLINT, target_trade_time TIMESTAMP WITH TIME ZONE" in sql
-    assert operation.statement.parameters["holdings_set_uid"] == holdings_set_uid
-    assert operation.statement.parameters["account_uid"] == account_uid
-    assert operation.statement.parameters["overwrite"] is True
-    assert operation.statement.parameters["input_rows_rows"] == [
+    assert "INSERT INTO mainsequence_markets.account_holdings" in inserted_rows.sql
+    assert "jsonb_to_recordset(CAST(%(input_rows_rows)s::JSONB AS JSONB))" in inserted_rows.sql
+    assert inserted_rows.parameters["input_rows_rows"] == [
         {
             "asset_identifier": "example-asset-btc",
             "quantity": 10.0,
@@ -1688,13 +1683,8 @@ def test_account_repository_builds_atomic_holdings_replacement_operation(
             "extra_details": {"source": "test"},
         }
     ]
-    # MetaTables 0.1.65 types JSON parameters, so PostgreSQL binds a list as JSON.
-    assert operation.statement.parameter_types == {
-        "holdings_date": "timestamp with time zone",
-        "input_rows_rows": "json",
-    }
+    assert inserted_rows.parameter_types["input_rows_rows"] == "json"
     assert operation.data_source_uid == offline_postgresql_runtime.require_data_source_uid()
-
 
 def test_core_add_account_holdings_snapshot_rejects_asset_uid_mismatch(
     monkeypatch,
@@ -2042,30 +2032,21 @@ def test_account_repository_builds_atomic_target_positions_replacement_operation
         ],
     )
 
-    sql = operation.statement.sql
+    model, allocation, position_set, deleted_rows, inserted_rows = operation.statements
     assert operation.operation == "upsert"
-    assert "WITH account_allocation_model AS" in sql
-    assert "account_target_allocation AS" in sql
-    assert "position_set AS" in sql
-    assert "ON CONFLICT (allocation_model_name)" in sql
-    assert "ON CONFLICT (unique_identifier)" in sql
-    assert "ON CONFLICT (account_target_allocation_uid, position_set_time)" in sql
-    assert "FROM account_allocation_model ON CONFLICT" in sql
-    assert "FROM account_target_allocation ON CONFLICT" in sql
-    assert "WHERE %(overwrite)s" in sql
-    assert "DELETE FROM" in sql
-    assert "deleted_gate AS" in sql
-    assert "INSERT INTO" in sql
-    assert "WITH inserted AS" not in sql
-    assert "FROM inserted" not in sql
-    assert "JOIN position_set ON true" in sql
-    assert "JOIN deleted_gate ON true" in sql
-    assert operation.statement.parameters["account_uid"] == account_uid
-    assert operation.statement.parameters["account_name"] == "Some account"
-    assert operation.statement.parameters["target_positions_date"] == "2026-06-08T10:30:00Z"
+    assert "ON CONFLICT (allocation_model_name) DO UPDATE" in model.sql
+    assert "ON CONFLICT (unique_identifier) DO UPDATE" in allocation.sql
+    assert allocation.parameters["account_uid"] == account_uid
+    assert allocation.parameters["display_name"] == "Some account"
+    assert "ON CONFLICT (account_target_allocation_uid, position_set_time) DO UPDATE" in (
+        position_set.sql
+    )
+    assert (position_set.label, position_set.expect_rows) == ("position_set", 1)
+    assert deleted_rows.sql.startswith("DELETE FROM mainsequence_markets.target_positions")
     # The positions are one JSONB parameter, read as a typed recordset (#112).
-    assert "jsonb_to_recordset(CAST(%(input_rows_rows)s::JSONB AS JSONB))" in sql
-    assert operation.statement.parameters["input_rows_rows"] == [
+    assert "INSERT INTO mainsequence_markets.target_positions" in inserted_rows.sql
+    assert "jsonb_to_recordset(CAST(%(input_rows_rows)s::JSONB AS JSONB))" in inserted_rows.sql
+    assert inserted_rows.parameters["input_rows_rows"] == [
         {
             "target_type": "asset",
             "target_uid": str(asset_uid),
@@ -2076,15 +2057,8 @@ def test_account_repository_builds_atomic_target_positions_replacement_operation
             "metadata_json": {"source": "test"},
         }
     ]
-    assert operation.statement.parameter_types == {
-        "target_positions_date": "timestamp with time zone",
-        "account_allocation_model_metadata_json": "json",
-        "account_target_allocation_metadata_json": "json",
-        "input_rows_rows": "json",
-        "position_set_metadata_json": "json",
-    }
+    assert inserted_rows.parameter_types["input_rows_rows"] == "json"
     assert operation.data_source_uid == offline_postgresql_runtime.require_data_source_uid()
-
 
 def _account_payload(account_uid: uuid.UUID) -> dict[str, object]:
     return {

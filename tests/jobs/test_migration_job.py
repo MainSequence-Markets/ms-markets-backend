@@ -42,7 +42,7 @@ def test_job_always_calls_shared_upgrade_and_exposes_timings(
         assert discovery_scope["active"]
         calls.append(provider)
         logging.getLogger("metatables.migrations.runner").info(
-            "Application migration msm:mainsequence.markets: catalog finalization took 0.001s"
+            "Application migration msm:mainsequence_markets: catalog finalization took 0.001s"
         )
         return {"revision": "0020", "migrated": migrated, "data_source_uid": "test-source"}
 

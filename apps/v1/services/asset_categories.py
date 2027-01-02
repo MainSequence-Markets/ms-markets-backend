@@ -121,9 +121,9 @@ def _get_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Asset",
-            "AssetCategory",
-            "AssetCategoryMembership",
+            "asset",
+            "asset_category",
+            "asset_category_membership",
         ],
         row_model_name="AssetCategory apps/v1",
     )

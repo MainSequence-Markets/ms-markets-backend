@@ -205,11 +205,11 @@ def _get_runtime():
 
     return resolve_apps_v1_runtime(
         models=[
-            "Asset",
-            "OpenFigiAssetDetails",
-            "AssetCategory",
-            "AssetCategoryMembership",
-            "AssetSnapshotsStorage",
+            "asset",
+            "openfigi_asset_details",
+            "asset_category",
+            "asset_category_membership",
+            "asset_snapshots",
         ],
         row_model_name="GET /api/v1/asset/",
     )

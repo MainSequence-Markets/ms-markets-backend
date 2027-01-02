@@ -34,7 +34,8 @@ direct account snapshots and virtual-fund-grouped views.
     `calendar_identifier`), optional
     `cash_currency`, `holdings_date`, `overwrite` and `positions`
     (`asset_identifier`, positive `quantity`, `direction`, `extra_details`).
-    At most 1,000 distinct assets and 1,000 positions
+    At most 1,000 distinct assets and 1,000 positions. An empty `positions` list
+    records that the account holds nothing at `holdings_date`
   - one read whatever the size: the named assets with their latest snapshots,
     and the account by `unique_identifier` with its holdings at `holdings_date`,
     in one select. Assets that name a `calendar_identifier` add a read of those
@@ -315,6 +316,9 @@ direct account snapshots and virtual-fund-grouped views.
     built from the rows the write returns, not read back. Past 1,000 the
     assets are read 1,000 at a time and the whole snapshot is read back
   - request body contains `holdings_date`, `overwrite`, and `positions`
+  - an empty `positions` list records that the account holds nothing at
+    `holdings_date`. The reads answer that snapshot with its `holdings_set_uid`
+    and no holdings. `positions` is required: a request without it is a `422`
   - each position uses the storage field name `asset_identifier`; one `400`
     names every unknown `asset_identifier`
   - `asset_uid`, when provided, is validation only and must match the asset row
@@ -322,8 +326,8 @@ direct account snapshots and virtual-fund-grouped views.
   - `quantity` is stored as a positive magnitude and `direction` stores side
   - `target_trade_time`, when provided, must match `holdings_date`
   - `overwrite=false` rejects an existing snapshot; `overwrite=true` replaces
-    rows for the holdings set through one scoped MetaTable operation so the
-    delete and replacement insert share the same backend transaction boundary
+    rows of the holdings set in one transaction. Of two overwrites at the same
+    time, the one that finishes last replaces the other
 - `POST /api/v1/account/{account_uid}/add-target-positions/`
   - writes one account target-position snapshot and returns the same
     `AccountTargetPositionsSnapshotResponse` contract as the target-positions

@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, Table
 from sqlalchemy.orm import DeclarativeBase
 
 from metatables import TransferOutcomeUnknown, sqlalchemy_naming_convention
@@ -58,6 +58,7 @@ from tests.support.pinned_identities import _bound
 from tests.support.rebalance import PublishedTable
 from tests.support.sqlite_markets import (
     _asset,
+    _filled_row,
     _insert,
     _rows,
     make_sqlite_markets,
@@ -77,7 +78,7 @@ def markets(request, tmp_path, monkeypatch, sqlite_revisions):
     markets = make_sqlite_markets(tmp_path, monkeypatch, template=sqlite_revisions.file("head"))
     for asset in ("AAA", "BBB", "USD"):
         _asset(markets.engine, asset)
-    markets.calendar = _insert(markets.engine, "ms_markets__calendar", unique_identifier="XNYS")
+    markets.calendar = _insert(markets.engine, "calendar", unique_identifier="XNYS")
     serve_row_operations(monkeypatch, markets)
     markets.backend = request.param
     if request.param == "runtime":
@@ -170,7 +171,7 @@ def test_end_signal_is_refused_while_a_portfolio_names_the_signal(markets) -> No
     recipes.publish_signal_weights(signal.signal_uid, {T0: {"AAA": 1.0}})
     _insert(
         markets.engine,
-        "ms_markets__portfolio",
+        "portfolio",
         unique_identifier="names-the-signal",
         calendar_uid=markets.calendar["uid"],
         signal_uid=signal.signal_uid,
@@ -195,7 +196,7 @@ def test_end_signals_ends_what_may_go_and_reports_the_rest(markets) -> None:
         recipes.publish_signal_weights(signal.signal_uid, {T0: {"AAA": 1.0}})
     _insert(
         markets.engine,
-        "ms_markets__portfolio",
+        "portfolio",
         unique_identifier="names-the-signal",
         calendar_uid=markets.calendar["uid"],
         signal_uid=named.signal_uid,
@@ -231,7 +232,7 @@ def test_end_signals_keeps_only_the_signal_a_key_the_read_cannot_see_holds(marke
     with markets.engine.begin() as connection:
         connection.exec_driver_sql(
             "CREATE TABLE provider_ns__signalnotes (signal_uid VARCHAR(255) NOT NULL "
-            f"REFERENCES {SignalMetadataTable.__table__.name} (signal_uid) ON DELETE RESTRICT)"
+            f"REFERENCES {_file_table(SignalMetadataTable)} (signal_uid) ON DELETE RESTRICT)"
         )
         connection.exec_driver_sql(
             "INSERT INTO provider_ns__signalnotes VALUES (?)", (kept.signal_uid,)
@@ -506,7 +507,7 @@ def test_run_portfolio_publishes_weights_and_values_once(
         (pd.Timestamp(T1), "model-a-portfolio", "AAA"): 0.6,
         (pd.Timestamp(T1), "model-a-portfolio", "BBB"): 0.4,
     }
-    (row,) = _rows(markets.engine, "SELECT managed_by FROM ms_markets__portfolio")
+    (row,) = _rows(markets.engine, "SELECT managed_by FROM mainsequence_markets__portfolio")
     assert row["managed_by"] == (f"branch:{BRANCH}" if markets.backend == "remote" else None)
 
 
@@ -722,14 +723,30 @@ def test_a_run_refused_before_it_starts_fails_every_portfolio_and_runs_no_update
     assert isinstance(outcome.error, NodeRebuildError)
 
 
+def _file_table(model) -> str:
+    """The name of a model's table in the SQLite file, for SQL written as text."""
+
+    return f"{model.__table__.schema}__{model.__table__.name}"
+
+
+def _insert_private(engine, model, **values) -> None:
+    """Insert one row into a producer's own table, filling its other required columns."""
+
+    table = Table(
+        model.__table__.name, MetaData(), schema=model.__table__.schema, autoload_with=engine
+    )
+    with engine.begin() as connection:
+        connection.execute(table.insert(), _filled_row(table, values))
+
+
 class SignalTableBase(DeclarativeBase):
     metadata = MetaData(naming_convention=sqlalchemy_naming_convention())
 
 
 class SignalTable(SignalWeightsInstance, SignalTableBase):
     __instance_key__ = "signals"
-    __metatable_namespace__ = "an-application"
-    __markets_storage_app__ = "an_application"
+    __metatable_namespace__ = "an_application"
+    __metatable_concept_name__ = "An Application Signal Weight"
 
 
 def test_a_computed_signal_is_its_own_node_that_runs_before_the_rebalance(
@@ -812,17 +829,16 @@ def test_delete_private_series_clears_the_producers_rows_in_key_order(
 
     class Producer:
         __instance_key__ = "private"
-        __metatable_namespace__ = "my-app"
-        __markets_storage_app__ = "my_app"
+        __metatable_namespace__ = "my_app"
 
     class PrivateRebalanceState(PortfolioRebalanceStateInstance, Producer, ProducerBase):
-        pass
+        __metatable_concept_name__ = "My App Rebalance State"
 
     class PrivateCalendarEvents(PortfolioCalendarEventsInstance, Producer, ProducerBase):
-        pass
+        __metatable_concept_name__ = "My App Calendar Event"
 
     class PrivateSignals(SignalWeightsInstance, Producer, ProducerBase):
-        pass
+        __metatable_concept_name__ = "My App Signal Weight"
 
     def prepare(engine):
         PrivateRebalanceState.__table__.create(engine)
@@ -833,28 +849,24 @@ def test_delete_private_series_clears_the_producers_rows_in_key_order(
         tmp_path, monkeypatch, template=sqlite_revisions.file("head"), prepare=prepare
     )
     _asset(markets.engine, "AAA")
-    calendar = _insert(markets.engine, "ms_markets__calendar", unique_identifier="XNYS")
+    calendar = _insert(markets.engine, "calendar", unique_identifier="XNYS")
     for identifier in ("kept", "deleted"):
         _insert(
             markets.engine,
-            "ms_markets__portfolio",
+            "portfolio",
             unique_identifier=identifier,
             calendar_uid=calendar["uid"],
         )
-        _insert(
-            markets.engine,
-            PrivateRebalanceState.__table__.name,
+        _insert_private(markets.engine, PrivateRebalanceState,
             time_index=T0,
             portfolio_identifier=identifier,
             asset_identifier="AAA",
             target_signal_time_index=T0,
         )
-    _insert(markets.engine, PrivateCalendarEvents.__table__.name, time_index=T0, calendar_identifier="XNYS")
+    _insert_private(markets.engine, PrivateCalendarEvents, time_index=T0, calendar_identifier="XNYS")
     for signal_uid in ("kept-signal", "ended-signal"):
-        _insert(markets.engine, "ms_markets__signalmetadata", signal_uid=signal_uid)
-        _insert(
-            markets.engine,
-            PrivateSignals.__table__.name,
+        _insert(markets.engine, "signal_metadata", signal_uid=signal_uid)
+        _insert_private(markets.engine, PrivateSignals,
             time_index=T0,
             signal_uid=signal_uid,
             asset_identifier="AAA",
@@ -873,11 +885,11 @@ def test_delete_private_series_clears_the_producers_rows_in_key_order(
         PrivateCalendarEvents.__table__.name: 1,
         PrivateSignals.__table__.name: 1,
     }
-    assert _rows(markets.engine, f"SELECT signal_uid FROM {PrivateSignals.__table__.name}") == [
+    assert _rows(markets.engine, f"SELECT signal_uid FROM {_file_table(PrivateSignals)}") == [
         {"signal_uid": "kept-signal"}
     ]
     remaining = _rows(
-        markets.engine, f"SELECT portfolio_identifier FROM {PrivateRebalanceState.__table__.name}"
+        markets.engine, f"SELECT portfolio_identifier FROM {_file_table(PrivateRebalanceState)}"
     )
     assert remaining == [{"portfolio_identifier": "kept"}]
     with pytest.raises(ValueError, match="has none of the columns"):
